@@ -35,7 +35,6 @@ interface CommonProps {
   children: ReactNode
   iconRight?: ReactNode
   iconLeft?: ReactNode
-  cursor?: string
 }
 
 type ButtonProps = CommonProps & ComponentPropsWithoutRef<'button'> & { to?: undefined; href?: undefined }
@@ -50,7 +49,7 @@ const track = (e: RPointerEvent<HTMLElement>) => {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps | LinkProps | AnchorProps>(function Button(props, ref) {
-  const { variant = 'primary', size = 'md', className, children, iconLeft, iconRight, cursor, ...rest } = props
+  const { variant = 'primary', size = 'md', className, children, iconLeft, iconRight, ...rest } = props
   const [rest_, fill, hoverText] = variants[variant]
   const cls = cn(base, rest_, hoverText, sizes[size], className)
   const inner = (
@@ -73,7 +72,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps | LinkProps | An
       {iconRight && <span className="transition-transform duration-500 ease-expo group-hover/btn:-rotate-45">{iconRight}</span>}
     </>
   )
-  const handlers = { onPointerEnter: track, onPointerLeave: track, 'data-cursor': cursor }
+  const handlers = { onPointerEnter: track, onPointerLeave: track }
 
   if ('to' in rest && rest.to !== undefined) {
     const { to, onClick, state, ...aria } = rest as LinkProps

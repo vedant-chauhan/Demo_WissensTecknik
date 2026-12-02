@@ -16,7 +16,6 @@ export function StoryCard({ story, className, onOpen }: { story: Story; classNam
   return (
     <Tag
       onClick={onOpen}
-      data-cursor={onOpen ? 'Read' : undefined}
       className={cn('group flex h-full w-full flex-col overflow-hidden rounded-[28px] border border-fg/10 bg-surface text-left shadow-card transition-[transform,box-shadow] duration-700 ease-expo hover:-translate-y-2 hover:shadow-lift', className)}
     >
       <MeshArt seed={story.id} hue={story.hue} className="relative aspect-[5/4] w-full shrink-0">

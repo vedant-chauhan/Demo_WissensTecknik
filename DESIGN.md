@@ -99,7 +99,7 @@ the page name and call the same hook after `ENTER_DELAY`.
 | `Flashlight` | Cursor torch over a ghosted copy (Why us "things we refuse to do"). |
 | `Mark`, `Arrow`, `Sparkle` | Hand-drawn SVG underline/circle/strike/box, arrow and star that draw on. |
 | `Magnetic`, `CircleCTA` | Magnetic hover; round CTA with a spinning caption sized to the ring. |
-| `Cursor` | Blend-mode ring + dot; a labelled disc for `data-cursor="Drag|Open|Throw|…"`. |
+| `Cursor` | Blend-mode ring + dot; the ring fills over anything clickable and hides over text fields and `data-cursor="hide"` areas. No text labels. |
 
 ---
 
@@ -107,9 +107,9 @@ the page name and call the same hook after `ENTER_DELAY`.
 
 | Page | Signature interactions |
 |---|---|
-| **Home** | Liquid-field hero with kinetic type (Learn. → Build. → Get hired.) whose letters thin out around the cursor; click for the next word; crossing velocity ribbons; read-along manifesto + odometers; pinned horizontal six-step journey with mini UIs; hover-flood course index; physics tool pile; draggable stories rail. |
+| **Home** | Liquid-field hero with kinetic type (Learn. → Build. → Get hired.) whose letters thin out around the cursor; click for the next word (stacked layout, so the word never collides with the copy on short screens); crossing velocity ribbons; read-along manifesto + odometers; pinned horizontal six-step journey with mini UIs; hover-flood course index; physics tool pile; draggable stories rail. |
 | **Courses** | Category quick-jump + velocity tape of programs; sticky filter bar (category pill, level, search, Grid / List / Orbit views); tilt cards; 3D orbit carousel with inertia; full-screen program takeover synced to `?course=slug` with a shared-cover morph, curriculum accordion, cohort picker and "Reserve my seat" confetti. |
-| **Why us** | "Not another ~~course.~~ a career engine." strike-and-replace hero; flashlight list of refusals; five sticky promise cards that stack and recede; auto-sweeping, draggable Them-vs-Us slider. |
+| **Why us** | "Not another ~~course.~~ a career engine." strike-and-replace hero; flashlight list of refusals; five sticky promise cards that stack and recede; draggable Us-vs-Them slider that wipes left to right as it scrolls in. |
 | **Stories** | Slot-machine hero (from *role* → to *role*); sortable before/after salary chart; track-filtered story cards opening a timeline drawer; three-column wall of love; a story card that renders your typed name. |
 | **About** | Window that opens to full-bleed on scroll (pinned); read-along origin story; timeline whose line draws as you scroll and lights each year; hover-to-open value panels; mentor grid with bio reveal + drawer. |
 | **Contact** | Throwable SAY HELLO letters; copy-email pill; mad-libs booking form (inline fields, day/time chips, validation shake) that ends in confetti + a downloadable `.ics` (slot times are IST); hover-flood channel rows; FAQ (`/contact#faq`). Accepts `?course=`, `?name=`, `?topic=mentor`. |

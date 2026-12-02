@@ -58,7 +58,7 @@ function Hero({ onPick, onOpen }: { onPick: (c: Category) => void; onOpen: (slug
       <div className="relative mt-20 border-y border-fg/10 py-6">
         <VelocityMarquee speed={55} copies={3}>
           {courses.map((c, i) => (
-            <button key={c.slug} onClick={() => onOpen(c.slug)} className="group flex shrink-0 items-center gap-5 pr-10" data-cursor="Open">
+            <button key={c.slug} onClick={() => onOpen(c.slug)} className="group flex shrink-0 items-center gap-5 pr-10">
               <CourseCover course={c} showGlyph={false} className="size-16 shrink-0 rounded-full transition-transform duration-700 ease-expo group-hover:rotate-[24deg] group-hover:scale-110" />
               <span className={cn('whitespace-nowrap text-[clamp(2.25rem,4.5vw,4rem)] leading-none tracking-[-0.045em] transition-colors duration-300 group-hover:text-mint', i % 2 ? 'font-serif italic' : 'font-display font-[640]')}>{c.title}</span>
               <Sparkle className="ml-5 size-6 text-electric" />

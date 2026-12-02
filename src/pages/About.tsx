@@ -275,7 +275,7 @@ function Mentors() {
         <ul className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {mentors.map((m, i) => (
             <li key={m.id}>
-              <button onClick={() => setOpen(m)} className="group block w-full text-left" data-cursor="Meet">
+              <button onClick={() => setOpen(m)} className="group block w-full text-left">
                 <MeshArt seed={m.name} hue={m.hue} className="relative aspect-[4/5] rounded-[28px]">
                   <span className="absolute inset-0 transition-transform duration-[1.2s] ease-expo group-hover:scale-110">
                     <Monogram name={m.name} className="absolute bottom-4 left-5 text-[9rem] leading-none" />

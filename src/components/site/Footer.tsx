@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { featuredCourses } from '@/data/courses'
 import { getLenis, gsap, useGsap } from '@/lib/gsap'
 import { useToast } from '@/store/toast'
-import { CircleCTA } from '@/components/fx/Magnetic'
 import { ProximityText, RollText, SplitReveal } from '@/components/fx/Text'
 import { navLinks } from './Navbar'
 
@@ -52,12 +51,9 @@ export function Footer() {
     <footer ref={ref} data-theme="ink" className="relative overflow-hidden bg-ink">
       <div data-foot-inner className="relative">
         <div className="container-x pt-28 sm:pt-36">
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="label">(→) Next step</p>
-              <SplitReveal as="h2" text="Got a goal? / We’ve got a *cohort.*" className="mt-6 font-display text-big font-[650] tracking-[-0.045em]" />
-            </div>
-            <CircleCTA to="/contact" tone="mint" />
+          <div>
+            <p className="label">(→) Next step</p>
+            <SplitReveal as="h2" text="Got a goal? / We’ve got a *cohort.*" className="mt-6 font-display text-big font-[650] tracking-[-0.045em]" />
           </div>
 
           <div className="mt-24 grid gap-12 border-t border-line pt-12 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">

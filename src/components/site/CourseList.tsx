@@ -34,11 +34,11 @@ export function CourseHoverList({ courses, onOpen, startIndex = 1 }: { courses: 
           return (
             <li key={c.slug}>
               {onOpen ? (
-                <button className={cls} onClick={() => onOpen(c.slug)} data-cursor="Open">
+                <button className={cls} onClick={() => onOpen(c.slug)}>
                   {inner}
                 </button>
               ) : (
-                <Link to={`/courses?course=${c.slug}`} className={cls} data-cursor="Open">
+                <Link to={`/courses?course=${c.slug}`} className={cls}>
                   {inner}
                 </Link>
               )}

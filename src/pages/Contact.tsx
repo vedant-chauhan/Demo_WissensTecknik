@@ -84,7 +84,7 @@ function Hero() {
             </div>
           </div>
           <div className="pointer-events-auto flex flex-col items-start gap-3 lg:items-end">
-            <button onClick={copy} className="group flex items-center gap-3 rounded-full border border-fg/20 bg-ink/60 py-2 pl-5 pr-2 backdrop-blur transition-colors hover:border-mint" data-cursor={copied ? 'Copied' : 'Copy'}>
+            <button onClick={copy} className="group flex items-center gap-3 rounded-full border border-fg/20 bg-ink/60 py-2 pl-5 pr-2 backdrop-blur transition-colors hover:border-mint">
               <span className="font-display text-xl font-[560] tracking-[-0.02em]">{EMAIL}</span>
               <span className={cn('flex size-10 items-center justify-center rounded-full transition-colors', copied ? 'bg-mint text-ink' : 'bg-fg/10 group-hover:bg-mint group-hover:text-ink')}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}</span>
             </button>
@@ -325,7 +325,7 @@ function Channels() {
         <ul className="mt-14 border-t border-fg/20">
           {rows.map(([k, v, href, tone]) => (
             <li key={k}>
-              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="group relative flex items-center gap-6 overflow-hidden border-b border-fg/20 px-2 py-7 sm:px-4 sm:py-9" data-cursor="Open">
+              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="group relative flex items-center gap-6 overflow-hidden border-b border-fg/20 px-2 py-7 sm:px-4 sm:py-9">
                 <span className={cn('absolute inset-0 origin-left scale-x-0 transition-transform duration-700 ease-expo group-hover:scale-x-100', tone)} />
                 <span className="relative w-28 shrink-0 font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-colors duration-500 group-hover:text-ink/70 sm:w-40">{k}</span>
                 <span className="relative min-w-0 flex-1 truncate font-display text-[clamp(1.5rem,4vw,4rem)] font-[620] tracking-[-0.045em] transition-[color,transform] duration-700 ease-expo group-hover:translate-x-3 group-hover:text-ink">{v}</span>

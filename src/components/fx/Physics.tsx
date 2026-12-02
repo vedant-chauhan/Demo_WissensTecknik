@@ -186,7 +186,6 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
         <div
           key={it.key}
           data-body
-          data-cursor="Throw"
           className={cn('absolute left-0 top-0 touch-none select-none will-change-transform', it.className)}
           style={{ transition: 'opacity .4s' }}
         >

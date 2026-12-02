@@ -283,7 +283,7 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
               const cc = c as Course
               const I = Icon as typeof ArrowLeft
               return (
-                <button key={l as string} onClick={() => onNavigate(cc.slug)} className={cn('group flex items-center gap-5 py-10', l === 'Next' && 'sm:flex-row-reverse sm:text-right')} data-cursor={l as string}>
+                <button key={l as string} onClick={() => onNavigate(cc.slug)} className={cn('group flex items-center gap-5 py-10', l === 'Next' && 'sm:flex-row-reverse sm:text-right')}>
                   <span className="flex size-14 shrink-0 items-center justify-center rounded-full border border-fg/20 transition-all duration-500 ease-expo group-hover:border-electric group-hover:bg-electric group-hover:text-white">
                     <I className="size-5" />
                   </span>

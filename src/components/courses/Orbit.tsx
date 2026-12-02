@@ -92,7 +92,7 @@ export function Orbit({ list, onOpen }: { list: Course[]; onOpen: (slug: string)
 
   return (
     <div>
-      <div ref={stage} className="relative h-[min(68vh,620px)] touch-pan-y select-none overflow-hidden [perspective:1700px]" data-cursor="Drag">
+      <div ref={stage} className="relative h-[min(68vh,620px)] touch-pan-y select-none overflow-hidden [perspective:1700px]">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[12%] mx-auto h-24 w-[70%] rounded-[50%] bg-fg/10 blur-2xl" />
         <div ref={ring} className="preserve-3d absolute left-1/2 top-1/2">
           {list.map((c, i) => (

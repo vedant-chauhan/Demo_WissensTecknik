@@ -36,7 +36,7 @@ export function StoriesRail() {
           }
         />
       </div>
-      <div ref={box} className="container-x mt-16" data-cursor="Drag">
+      <div ref={box} className="container-x mt-16">
         <motion.div
           ref={track}
           drag="x"

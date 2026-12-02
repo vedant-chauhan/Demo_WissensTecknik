@@ -168,15 +168,19 @@ function Reasons() {
 const them = ['Pre-recorded video library', '1 mentor : 300+ learners', 'Multiple-choice quizzes', 'Generic completion certificate', 'A link to a job portal', 'You’re on your own after']
 const us = ['Live cohorts, 40+ hrs a month', '1 mentor : 12 learners', '12 reviewed portfolio projects', 'Verifiable project certificate', 'Referrals to 85+ partners', 'Career coach for 12 months']
 
+// where the wipe settles: phones need nearly the full width to show the WissensTecknik lines whole
+const compareEnd = () => (typeof window !== 'undefined' && window.innerWidth < 640 ? 94 : 86)
+
 function Compare() {
   const box = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState(reducedMotion() ? 14 : 50)
+  // pos = how much of the width the WissensTecknik side covers, from the left edge
+  const [pos, setPos] = useState(() => (reducedMotion() ? compareEnd() : 8))
   const dragging = useRef(false)
 
   useEffect(() => {
     const el = box.current
     if (!el || reducedMotion()) return
-    const o = { p: 50 }
+    const o = { p: 8 }
     const st = ScrollTrigger.create({
       trigger: el,
       start: 'top 65%',
@@ -184,9 +188,8 @@ function Compare() {
       onEnter: () =>
         gsap
           .timeline({ onUpdate: () => void (!dragging.current && setPos(o.p)) })
-          .to(o, { p: 82, duration: 1.1, ease: 'power3.inOut' })
-          .to(o, { p: 18, duration: 1.4, ease: 'power3.inOut' })
-          .to(o, { p: 14, duration: 1, ease: 'power3.inOut' }),
+          // one wipe, left to right: the blue side takes over the typical course
+          .to(o, { p: compareEnd(), duration: 2.2, ease: 'power3.inOut' }),
     })
     return () => st.kill()
   }, [])
@@ -199,11 +202,10 @@ function Compare() {
   return (
     <section data-theme="ink" className="relative bg-ink py-24 sm:py-32">
       <div className="container-x">
-        <SectionHead index="03" label="Side by side" title="Them *vs.* us." sub="Drag the handle. Same price range — very different deal." />
+        <SectionHead index="03" label="Side by side" title="Us *vs.* them." sub="Drag the handle. Same price range — very different deal." />
         <div
           ref={box}
           className="relative mt-14 select-none overflow-hidden rounded-[32px] border border-line"
-          data-cursor="Drag"
           onPointerDown={(e) => {
             dragging.current = true
             ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
@@ -214,7 +216,7 @@ function Compare() {
           onPointerCancel={() => (dragging.current = false)}
           style={{ touchAction: 'pan-y' }}
           role="slider"
-          aria-label="Compare a typical course with WissensTecknik"
+          aria-label="Compare WissensTecknik with a typical course"
           aria-valuenow={Math.round(pos)}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -224,25 +226,25 @@ function Compare() {
             if (e.key === 'ArrowRight') setPos((p) => Math.min(100, p + 5))
           }}
         >
-          {/* them — full width underneath */}
+          {/* them — full width underneath, set from the right so the part still showing reads cleanly */}
           <div className="bg-ink-3 p-7 sm:p-12">
-            <p className="label">A typical online course</p>
+            <p className="label text-right">A typical online course</p>
             <ul className="mt-8">
               {them.map((t, i) => (
-                <li key={t} className="flex items-center gap-5 border-t border-fg/10 py-4 font-display text-[clamp(1.4rem,3.2vw,3rem)] font-[560] leading-none tracking-[-0.04em] text-fg/40">
-                  <span className="w-8 font-mono text-xs tracking-normal text-fg/30">0{i + 1}</span>
+                <li key={t} className="flex flex-row-reverse items-center gap-5 border-t border-fg/10 py-4 text-right font-display text-[clamp(1.4rem,3.2vw,3rem)] font-[560] leading-none tracking-[-0.04em] text-fg/40">
+                  <span className="w-8 shrink-0 font-mono text-xs tracking-normal text-fg/30">0{i + 1}</span>
                   <X className="size-[0.8em] shrink-0 text-flare/70" /> {t}
                 </li>
               ))}
             </ul>
           </div>
-          {/* us — clipped from the handle rightwards */}
-          <div data-theme="electric" className="absolute inset-0 bg-electric p-7 sm:p-12" style={{ clipPath: `inset(0 0 0 ${pos}%)` }}>
-            <p className="label text-right text-fg/80">WissensTecknik</p>
+          {/* us — grows from the left edge up to the handle */}
+          <div data-theme="electric" className="absolute inset-0 bg-electric p-7 sm:p-12" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+            <p className="label text-fg/80">WissensTecknik</p>
             <ul className="mt-8">
               {us.map((t, i) => (
                 <li key={t} className="flex items-center gap-5 border-t border-fg/20 py-4 font-display text-[clamp(1.4rem,3.2vw,3rem)] font-[620] leading-none tracking-[-0.04em]">
-                  <span className="w-8 font-mono text-xs tracking-normal text-fg/60">0{i + 1}</span>
+                  <span className="w-8 shrink-0 font-mono text-xs tracking-normal text-fg/60">0{i + 1}</span>
                   <span className="flex size-[0.8em] shrink-0 items-center justify-center rounded-full bg-mint text-ink">
                     <Check className="size-[0.55em]" strokeWidth={3} />
                   </span>

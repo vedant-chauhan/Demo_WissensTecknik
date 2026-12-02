@@ -36,7 +36,7 @@ export function CourseCard({ course, index, onOpen, shared = true }: { course: C
   }, [])
 
   return (
-    <button onClick={() => onOpen(course.slug)} className="group block w-full text-left" data-cursor="Open" aria-label={`Open ${course.title}`}>
+    <button onClick={() => onOpen(course.slug)} className="group block w-full text-left" aria-label={`Open ${course.title}`}>
       <div className="[perspective:1200px]">
         <div ref={tilt} className="preserve-3d relative">
           <motion.div layoutId={shared ? `cover-${course.slug}` : undefined} className="relative aspect-[4/3] overflow-hidden rounded-[28px]" transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}>

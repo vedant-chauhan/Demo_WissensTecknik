@@ -129,51 +129,59 @@ export function Hero() {
   }
 
   return (
-    <section ref={ref} data-theme="ink" onClick={next} className="relative h-[100svh] min-h-[640px] overflow-hidden bg-ink [background:radial-gradient(ellipse_70%_55%_at_60%_50%,rgba(61,91,255,0.35),transparent_70%),#0A0A0C]" data-cursor="Next">
+    // a column, not layers: labels, the word, then the copy — so they can never sit on top of each
+    // other. On short screens the word shrinks (svh cap); if it still can't fit, the hero grows.
+    <section ref={ref} data-theme="ink" onClick={next} className="relative flex min-h-[100svh] flex-col overflow-hidden bg-ink [background:radial-gradient(ellipse_70%_55%_at_60%_50%,rgba(61,91,255,0.35),transparent_70%),#0A0A0C]">
       <h1 className="sr-only">Learn. Build. Get hired. — live, mentor-led tech programs</h1>
       <LiquidField className="absolute inset-0" />
 
-      {/* the word */}
-      <div ref={type} aria-hidden className="pointer-events-none absolute inset-x-0 top-[22%] z-10 origin-left sm:top-[24%]">
-        <div className="container-x">
-          <div className="font-display text-[25vw] leading-[0.84] tracking-[-0.06em] text-paper sm:text-[clamp(4.25rem,16.4vw,16.5rem)]">
-            <AnimatePresence mode="wait" initial={false}>
-              {live && <KineticWord key={WORDS[i]} word={WORDS[i]} />}
-            </AnimatePresence>
+      <div data-hero-overlay className="pointer-events-none relative z-20">
+        <div className="container-x flex items-start justify-between gap-6 pt-24 sm:pt-28">
+          <p data-hero-in className="label max-w-[16rem] leading-relaxed opacity-0 lg:max-w-[22rem]">
+            (Est. 2019) Live, mentor-led programs in software, data &amp; design
+          </p>
+          <div className="relative">
+            <p data-hero-in className="label hidden items-center gap-2 opacity-0 sm:flex">
+              <span className="relative flex size-2">
+                <span className="absolute inset-0 animate-pulse-ring rounded-full bg-mint" />
+                <span className="relative size-2 rounded-full bg-mint" />
+              </span>
+              Cohort 15 — starts {fmtDate(cohort)}
+            </p>
+            {/* margin note, the way you'd scribble on a printout; hangs off the label so it keeps its distance */}
+            <div data-hero-in className="absolute right-0 top-full mt-10 hidden w-60 rotate-[-4deg] opacity-0 lg:block">
+              <p className="font-serif text-2xl italic leading-tight text-mint">
+                run your cursor
+                <br />
+                through the type.
+              </p>
+              <Arrow trigger="load" delay={2} className="-ml-6 mt-1 w-16 rotate-[80deg] text-mint" flip />
+            </div>
           </div>
         </div>
       </div>
 
-      <div data-hero-overlay className="pointer-events-none relative z-20 flex h-full flex-col">
-        <div className="container-x flex items-start justify-between gap-6 pt-28 sm:pt-32">
-          <p data-hero-in className="label max-w-[16rem] leading-relaxed opacity-0">
-            (Est. 2019) Live, mentor-led programs in software, data &amp; design
-          </p>
-          <p data-hero-in className="label hidden items-center gap-2 opacity-0 sm:flex">
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-pulse-ring rounded-full bg-mint" />
-              <span className="relative size-2 rounded-full bg-mint" />
-            </span>
-            Cohort 15 — starts {fmtDate(cohort)}
-          </p>
+      {/* the word takes the space left between the two rows */}
+      <div aria-hidden className="pointer-events-none relative z-10 flex flex-1 items-center py-6">
+        <div className="container-x w-full">
+          <div ref={type} className="origin-left font-display text-[length:min(25vw,13svh)] leading-[0.84] tracking-[-0.06em] text-paper sm:text-[length:min(16.4vw,27svh,16.5rem)]">
+            {/* fixed height (two lines on phones, one above) so changing words never shifts the layout */}
+            <div className="h-[1.8em] sm:h-[0.9em]">
+              <AnimatePresence mode="wait" initial={false}>
+                {live && <KineticWord key={WORDS[i]} word={WORDS[i]} />}
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
+      </div>
 
-        {/* margin note, the way you'd scribble on a printout */}
-        <div data-hero-in className="absolute right-[5%] top-[20%] hidden w-64 rotate-[-4deg] opacity-0 lg:block">
-          <p className="font-serif text-2xl italic leading-tight text-mint">
-            run your cursor
-            <br />
-            through the type.
-          </p>
-          <Arrow trigger="load" delay={2} className="-ml-6 mt-1 w-16 rotate-[80deg] text-mint" flip />
-        </div>
-
-        <div className="container-x mt-auto grid items-end gap-8 pb-[max(8rem,11vw)] sm:pb-[max(7.5rem,9vw)] lg:grid-cols-[1fr_auto_1fr]">
-          <div className="max-w-md">
+      <div data-hero-overlay className="pointer-events-none relative z-20">
+        <div className="container-x grid items-end gap-8 pb-[max(2.5rem,10vw)] sm:pb-[max(6.5rem,8.5vw)] lg:grid-cols-[1fr_auto_1fr]">
+          <div className="max-w-md lg:max-w-xl">
             <p data-hero-in className="text-[17px] leading-relaxed text-fg/80 opacity-0 sm:text-lg">
               Small live cohorts. Mentors who ship for a living. Projects that end up in your interview, not your downloads folder.
             </p>
-            <div data-hero-in data-cursor="auto" className="pointer-events-auto mt-7 flex flex-wrap gap-3 opacity-0">
+            <div data-hero-in className="pointer-events-auto mt-7 flex flex-wrap gap-3 opacity-0">
               <Button to="/courses" variant="mint" size="lg" iconRight={<ArrowUpRight className="size-4" />}>
                 Explore programs
               </Button>
