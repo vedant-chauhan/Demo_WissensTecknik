@@ -2,50 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ───────────────────────── Tokens ───────────────────────── */
+/* ───────────────────────── Tokens ─────────────────────────
+   RGB channels so Tailwind alpha modifiers work (bg-fg/10).
+   Any subtree can re-scope the palette with data-theme. */
 @layer base {
-  :root {
+  :root,
+  [data-theme='paper'] {
     color-scheme: light;
-    --bg: 244 245 248;
-    --surface: 255 255 255;
-    --surface-2: 237 239 244;
-    --fg: 10 14 31;
-    --muted: 89 98 119;
-    --line: 226 229 236;
-    --brand: 47 91 255;
+    --bg: 242 238 230;
+    --surface: 250 248 243;
+    --surface-2: 232 226 214;
+    --fg: 12 12 14;
+    --muted: 107 102 92;
+    --line: 212 205 191;
+    --brand: 61 91 255;
+    --accent: 46 230 166;
+    --accent-ink: 6 122 88;
     --violet: 124 92 255;
-    --accent: 15 181 126;
-    --accent-ink: 4 120 87;
     --warn: 229 154 11;
     --warn-ink: 161 98 7;
     --danger: 229 72 77;
-    --series-1: 47 91 255;
-    --series-2: 244 114 48;
-    --series-3: 0 184 148;
-    --grid: 231 233 239;
-    --axis: 194 199 210;
   }
 
+  [data-theme='ink'],
   [data-theme='dark'] {
     color-scheme: dark;
-    --bg: 7 10 22;
-    --surface: 13 18 38;
-    --surface-2: 20 26 51;
-    --fg: 238 241 250;
-    --muted: 142 151 179;
-    --line: 30 37 66;
-    --brand: 91 124 255;
-    --violet: 154 130 255;
+    --bg: 10 10 12;
+    --surface: 20 20 24;
+    --surface-2: 30 30 36;
+    --fg: 242 238 230;
+    --muted: 150 145 136;
+    --line: 46 45 50;
+    --brand: 104 128 255;
     --accent: 46 230 166;
     --accent-ink: 46 230 166;
-    --warn: 251 179 21;
-    --warn-ink: 251 179 21;
-    --danger: 242 104 108;
-    --series-1: 91 124 255;
-    --series-2: 231 102 36;
-    --series-3: 0 168 136;
-    --grid: 28 34 62;
-    --axis: 52 60 96;
+    --violet: 185 166 255;
+    --warn: 255 181 71;
+    --warn-ink: 255 181 71;
+    --danger: 255 107 91;
+  }
+
+  [data-theme='electric'] {
+    color-scheme: dark;
+    --bg: 61 91 255;
+    --surface: 78 106 255;
+    --surface-2: 96 121 255;
+    --fg: 246 244 238;
+    --muted: 205 214 255;
+    --line: 125 146 255;
+    --brand: 10 10 12;
+    --accent: 46 230 166;
+    --accent-ink: 46 230 166;
+    --violet: 185 166 255;
+  }
+
+  [data-theme='mint'] {
+    color-scheme: light;
+    --bg: 46 230 166;
+    --surface: 92 238 186;
+    --surface-2: 120 242 198;
+    --fg: 10 10 12;
+    --muted: 18 84 62;
+    --line: 22 160 116;
+    --brand: 10 10 12;
+    --accent: 10 10 12;
+    --accent-ink: 10 10 12;
   }
 
   html {
@@ -54,11 +75,13 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scroll-behavior: auto;
+    background: #0a0a0c;
   }
 
   body {
     @apply bg-bg font-sans text-fg;
     font-feature-settings: 'cv11', 'ss01', 'ss03';
+    overflow-x: clip;
   }
 
   [data-theme] {
@@ -67,22 +90,26 @@
 
   h1, h2, h3, h4 {
     @apply font-display;
-    font-feature-settings: 'ss01';
   }
 
   ::selection {
-    background: rgb(var(--brand) / 0.22);
+    background: #2ee6a6;
+    color: #0a0a0c;
   }
 
   :focus-visible {
     outline: 2px solid rgb(var(--brand));
-    outline-offset: 2px;
+    outline-offset: 3px;
     border-radius: 6px;
   }
 
   button:not(:disabled), [role='button'] {
     cursor: pointer;
   }
+
+  /* Custom cursor takes over on fine pointers; text fields keep their caret. */
+  html.has-cursor, html.has-cursor * { cursor: none !important; }
+  html.has-cursor input, html.has-cursor textarea, html.has-cursor select, html.has-cursor [contenteditable] { cursor: text !important; }
 
   /* Lenis */
   html.lenis, html.lenis body { height: auto; }
@@ -94,91 +121,98 @@
 /* ───────────────────────── Components ───────────────────────── */
 @layer components {
   .container-x {
-    @apply mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1560px] px-5 sm:px-8 lg:px-12;
   }
 
+  /* mono micro-label: "(01) — Manifesto" */
+  .label {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted;
+  }
   .eyebrow {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted;
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted;
+  }
+
+  .display {
+    @apply font-display font-[680];
+    font-stretch: 92%;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+  }
+
+  .serif-i {
+    @apply font-serif font-normal italic;
+    letter-spacing: -0.02em;
   }
 
   .card {
     @apply rounded-2xl border border-line bg-surface shadow-card;
   }
 
-  [data-theme='dark'] .card {
-    @apply shadow-inner-hi;
-  }
-
-  .hairline {
-    @apply border-line;
-  }
-
-  .text-gradient {
-    background: linear-gradient(100deg, rgb(var(--brand)) 0%, rgb(var(--violet)) 55%, rgb(var(--accent)) 110%);
-    -webkit-background-clip: text;
-    background-clip: text;
+  .text-stroke {
+    -webkit-text-stroke: 1.5px currentColor;
     color: transparent;
-  }
-
-  .bg-brand-gradient {
-    background-image: linear-gradient(120deg, rgb(var(--brand)) 0%, rgb(var(--violet)) 100%);
-  }
-
-  .skeleton {
-    background: linear-gradient(90deg, rgb(var(--surface-2)) 0%, rgb(var(--line)) 50%, rgb(var(--surface-2)) 100%);
-    background-size: 200% 100%;
-    @apply animate-shimmer;
   }
 }
 
 /* ───────────────────────── Utilities ───────────────────────── */
 @layer utilities {
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, rgb(var(--fg) / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--fg) / 0.05) 1px, transparent 1px);
-    background-size: 56px 56px;
+  .bg-dots {
+    background-image: radial-gradient(rgb(var(--fg) / 0.13) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
-  .bg-dots {
-    background-image: radial-gradient(rgb(var(--fg) / 0.12) 1px, transparent 1px);
-    background-size: 18px 18px;
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(var(--fg) / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--fg) / 0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
   }
 
   .mask-fade-y {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
   }
 
   .mask-fade-x {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  }
-
-  .mask-radial {
-    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 72%);
-    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 72%);
-  }
-
-  .grain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.06;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
   }
 
   .scrollbar-none { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }
 
-  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
-
   .tabular { font-variant-numeric: tabular-nums; }
 
   .preserve-3d { transform-style: preserve-3d; }
   .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+
+  /* mask for split-text rows; padding keeps descenders and italic overhang visible */
+  .split-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: 0.06em 0.08em 0.14em;
+    margin: -0.06em -0.08em -0.14em;
+  }
+}
+
+/* Film grain over everything — sells the "printed" feel without an image. */
+.grain-overlay {
+  position: fixed;
+  inset: -50%;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -2%); }
+  80% { transform: translate(3%, 4%); }
+  100% { transform: translate(0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -186,10 +220,4 @@
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
   }
-}
-
-@media print {
-  body * { visibility: hidden; }
-  .print-area, .print-area * { visibility: visible; }
-  .print-area { position: absolute; inset: 0; margin: auto; }
 }

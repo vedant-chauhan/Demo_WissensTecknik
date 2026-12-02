@@ -1,135 +1,148 @@
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
-import { ArrowRight, Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowUpRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Button } from '@/components/ui/Button'
-import { Logo } from '@/components/ui/primitives'
-import { useLockBodyScroll } from '@/lib/hooks'
-import { setNavHidden } from '@/lib/navState'
-import { ease, spring } from '@/lib/motion'
+import { gsap, ScrollTrigger } from '@/lib/gsap'
+import { useEscape, useLockBodyScroll } from '@/lib/hooks'
 import { cn } from '@/lib/utils'
+import { RollText } from '@/components/fx/Text'
+import { Button } from '@/components/ui/Button'
 
-const links = [
+export const navLinks = [
   { to: '/courses', label: 'Courses' },
+  { to: '/why-us', label: 'Why us' },
+  { to: '/stories', label: 'Stories' },
   { to: '/about', label: 'About' },
-  { to: '/stories', label: 'Success stories' },
   { to: '/contact', label: 'Contact' },
 ]
 
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cn('inline-flex items-baseline font-display text-[21px] font-[620] leading-none tracking-[-0.04em]', className)}>
+      Wissens<span className="serif-i text-[1.12em] tracking-[-0.01em]">Tecknik</span>
+      <sup className="ml-0.5 font-mono text-[9px] font-medium tracking-normal">®</sup>
+    </span>
+  )
+}
+
+/**
+ * Two fixed layers: links in `mix-blend-difference` (white text that inverts over cream
+ * sections, so the bar never needs a background), and the CTA pill on its own so its
+ * colour stays true. Both duck away on scroll-down and return on scroll-up.
+ */
 export function Navbar() {
   const { pathname } = useLocation()
-  const { scrollY } = useScroll()
-  const [hidden, setHidden] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const [hovered, setHovered] = useState<string | null>(null)
+  const blend = useRef<HTMLDivElement>(null)
+  const cta = useRef<HTMLDivElement>(null)
   useLockBodyScroll(open)
-
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    const prev = scrollY.getPrevious() ?? 0
-    setScrolled(y > 24)
-    // Hide on scroll down (more reading room), reveal on scroll up.
-    setHidden(y > 320 && y > prev + 4 && !open)
-    if (y < prev - 4) setHidden(false)
-  })
-
+  useEscape(() => setOpen(false), open)
   useEffect(() => setOpen(false), [pathname])
-  useEffect(() => setNavHidden(hidden), [hidden])
-  useEffect(() => () => setNavHidden(false), [])
 
-  const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`)
+  useEffect(() => {
+    let hidden = false
+    const st = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: (s) => {
+        const hide = s.direction === 1 && s.scroll() > 160
+        if (hide === hidden) return
+        hidden = hide
+        gsap.to([blend.current, cta.current], { yPercent: hide ? -140 : 0, duration: 0.6, ease: 'expo.out', overwrite: true })
+      },
+    })
+    return () => st.kill()
+  }, [])
 
   return (
     <>
-      <motion.header
-        data-theme="dark"
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: hidden ? -110 : 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: ease.out }}
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
-      >
-        <nav
-          aria-label="Primary"
-          className={cn(
-            'mx-auto flex h-14 max-w-content items-center gap-2 rounded-full border pl-4 pr-2 transition-[background-color,border-color,box-shadow] duration-500 sm:h-[60px] sm:pl-5',
-            scrolled || open
-              ? 'border-white/10 bg-ink-900/75 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl'
-              : 'border-transparent bg-transparent',
-          )}
-        >
-          <Logo />
-          <ul className="mx-auto hidden items-center gap-1 lg:flex" onPointerLeave={() => setHovered(null)}>
-            {links.map((l) => {
-              const active = isActive(l.to)
-              return (
-                <li key={l.to} className="relative">
-                  <NavLink
-                    to={l.to}
-                    onPointerEnter={() => setHovered(l.to)}
-                    className={cn('relative block rounded-full px-4 py-2 text-sm font-medium transition-colors', active ? 'text-white' : 'text-white/65 hover:text-white')}
-                  >
-                    {hovered === l.to && !active && (
-                      <motion.span layoutId="nav-hover" transition={spring.snappy} className="absolute inset-0 rounded-full bg-white/[0.06]" />
-                    )}
-                    {active && <motion.span layoutId="nav-active" transition={spring.snappy} className="absolute inset-0 rounded-full border border-white/10 bg-white/10" />}
-                    <span className="relative">{l.label}</span>
-                  </NavLink>
-                </li>
-              )
-            })}
-          </ul>
-          <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
-            <Button to="/contact" size="sm" className="hidden sm:inline-flex" iconRight={<ArrowRight className="size-4" />}>
-              Book free demo
-            </Button>
-            <button
-              onClick={() => setOpen((o) => !o)}
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              aria-expanded={open}
-              className="flex size-10 items-center justify-center rounded-full text-white transition hover:bg-white/10 lg:hidden"
-            >
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
-        </nav>
-      </motion.header>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            data-theme="dark"
-            initial={{ clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
-            animate={{ clipPath: 'circle(150% at calc(100% - 44px) 44px)' }}
-            exit={{ clipPath: 'circle(0% at calc(100% - 44px) 44px)', transition: { duration: 0.45, ease: ease.inOut } }}
-            transition={{ duration: 0.7, ease: ease.inOut }}
-            className="fixed inset-0 z-40 flex flex-col bg-ink-950 px-6 pb-10 pt-28 lg:hidden"
+      <div ref={blend} className="pointer-events-none fixed inset-x-0 top-0 z-[80] text-white mix-blend-difference">
+        <div className="container-x flex h-20 items-center justify-between sm:h-24">
+          <Link to="/" aria-label="WissensTecknik — home" className="pointer-events-auto">
+            <Wordmark />
+          </Link>
+          <nav aria-label="Primary" className="pointer-events-auto hidden items-center gap-9 lg:flex lg:pr-[190px]">
+            {navLinks.map((l, i) => (
+              <NavLink key={l.to} to={l.to} className="group relative flex items-start gap-1 text-[15px] font-medium">
+                {({ isActive }) => (
+                  <>
+                    <span className={cn('absolute -left-3 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-white transition-transform duration-500 ease-expo', isActive ? 'scale-100' : 'scale-0')} />
+                    <RollText>{l.label}</RollText>
+                    <sup className="font-mono text-[9px] opacity-50">0{i + 1}</sup>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+          <button
+            onClick={() => setOpen(true)}
+            className="pointer-events-auto group flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.18em] lg:hidden"
+            aria-label="Open menu"
+            aria-expanded={open}
           >
-            <div className="pointer-events-none absolute inset-0 bg-grid opacity-40 mask-radial" />
-            <motion.ul
-              className="relative flex flex-col gap-1"
-              initial="hidden"
-              animate="show"
-              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.2 } } }}
-            >
-              {[{ to: '/', label: 'Home' }, ...links].map((l) => (
-                <motion.li key={l.to} variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: ease.out } } }}>
-                  <Link
-                    to={l.to}
-                    className={cn('flex items-center justify-between border-b border-white/10 py-4 font-display text-3xl font-semibold tracking-tight', (l.to === '/' ? pathname === '/' : isActive(l.to)) ? 'text-white' : 'text-white/55')}
-                  >
-                    {l.label}
-                    <ArrowRight className="size-5 opacity-50" />
-                  </Link>
-                </motion.li>
-              ))}
-            </motion.ul>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.5 } }} className="relative mt-auto grid gap-3">
-              <Button to="/contact" size="lg">Book free demo</Button>
-              <Button to="/courses" size="lg" variant="outline">Browse courses</Button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            Menu
+            <span className="flex w-7 flex-col gap-[5px]">
+              <span className="h-[1.5px] w-full bg-white transition-transform duration-500 group-hover:scale-x-75" />
+              <span className="h-[1.5px] w-full bg-white transition-transform duration-500 group-hover:-scale-x-50" />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div ref={cta} className="pointer-events-none fixed right-0 top-0 z-[81] hidden lg:block">
+        <div className="flex h-24 items-center pr-12">
+          <Button to="/contact" variant="electric" size="sm" className="pointer-events-auto" iconRight={<ArrowUpRight className="size-3.5" />}>
+            Book a demo
+          </Button>
+        </div>
+      </div>
+
+      <AnimatePresence>{open && <MenuOverlay onClose={() => setOpen(false)} pathname={pathname} />}</AnimatePresence>
     </>
+  )
+}
+
+function MenuOverlay({ onClose, pathname }: { onClose: () => void; pathname: string }) {
+  const all = [{ to: '/', label: 'Home' }, ...navLinks]
+  return (
+    <motion.div
+      data-theme="ink"
+      className="fixed inset-0 z-[100] flex flex-col bg-ink"
+      initial={{ clipPath: 'circle(0% at 92% 4%)' }}
+      animate={{ clipPath: 'circle(150% at 92% 4%)', transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] } }}
+      exit={{ clipPath: 'circle(0% at 92% 4%)', transition: { duration: 0.6, ease: [0.76, 0, 0.24, 1] } }}
+    >
+      <div className="container-x flex h-20 items-center justify-between sm:h-24">
+        <Wordmark />
+        <button onClick={onClose} className="flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.18em]" aria-label="Close menu">
+          Close
+          <span className="relative block size-7">
+            <span className="absolute left-0 top-1/2 h-[1.5px] w-full rotate-45 bg-fg" />
+            <span className="absolute left-0 top-1/2 h-[1.5px] w-full -rotate-45 bg-fg" />
+          </span>
+        </button>
+      </div>
+      <nav aria-label="Menu" className="container-x mt-6 flex flex-1 flex-col justify-center">
+        {all.map((l, i) => (
+          <div key={l.to} className="overflow-hidden border-b border-line/70">
+            <motion.div initial={{ y: '110%' }} animate={{ y: 0, transition: { delay: 0.25 + i * 0.06, duration: 0.9, ease: [0.16, 1, 0.3, 1] } }} exit={{ y: '110%', transition: { duration: 0.3 } }}>
+              <Link to={l.to} onClick={onClose} className="group flex items-baseline justify-between py-2">
+                <span className={cn('font-display text-[13vw] font-[650] leading-[1] tracking-[-0.05em] transition-all duration-500 ease-expo group-hover:translate-x-3 sm:text-[9vw]', pathname === l.to && 'serif-i text-mint')}>{l.label}</span>
+                <span className="font-mono text-xs text-muted">0{i}</span>
+              </Link>
+            </motion.div>
+          </div>
+        ))}
+      </nav>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.7 } }} className="container-x flex flex-wrap items-end justify-between gap-6 pb-8 pt-10 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+        <div className="space-y-1">
+          <p>hello@wissenstecknik.in</p>
+          <p>+91 80 4718 2200</p>
+        </div>
+        <Button to="/contact" variant="mint" size="sm" onClick={onClose}>
+          Book a free demo
+        </Button>
+      </motion.div>
+    </motion.div>
   )
 }

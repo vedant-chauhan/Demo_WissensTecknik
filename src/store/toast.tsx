@@ -42,8 +42,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96, transition: { duration: 0.18 } }}
               transition={spring.snappy}
-              data-theme="dark"
-              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-ink-900/95 p-4 text-fg shadow-lift backdrop-blur"
+              data-theme="ink"
+              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-ink-2/95 p-4 text-fg shadow-lift backdrop-blur"
             >
               {t.tone === 'info' ? (
                 <Info className="mt-0.5 size-5 shrink-0 text-brand" />
