@@ -11,8 +11,10 @@ npm run dev        # http://localhost:5173
 npm run build      # type-check + production build into dist/
 ```
 
+Deep links (`/contact`, `/courses?course=…`) need the host to serve `index.html` for
+every path: `vercel.json` does that on Vercel, `public/_redirects` on Netlify.
 `VITE_ROUTER=hash VITE_BASE=./ npm run build` produces a build that works from any
-static file host or sub-path.
+other static file host or sub-path.
 
 ---
 
