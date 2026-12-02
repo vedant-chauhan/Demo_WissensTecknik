@@ -79,9 +79,6 @@ export function Navbar() {
             })}
           </ul>
           <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
-            <Link to="/auth" className="hidden rounded-full px-4 py-2 text-sm font-medium text-white/75 transition-colors hover:text-white sm:block">
-              Log in
-            </Link>
             <Button to="/contact" size="sm" className="hidden sm:inline-flex" iconRight={<ArrowRight className="size-4" />}>
               Book free demo
             </Button>
@@ -128,7 +125,7 @@ export function Navbar() {
             </motion.ul>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.5 } }} className="relative mt-auto grid gap-3">
               <Button to="/contact" size="lg">Book free demo</Button>
-              <Button to="/auth" size="lg" variant="outline">Log in to portal</Button>
+              <Button to="/courses" size="lg" variant="outline">Browse courses</Button>
             </motion.div>
           </motion.div>
         )}

@@ -9,7 +9,6 @@ import { addDays, fmtDate, fmtWeekday, isSameDay } from '@/lib/dates'
 import { draw, ease, spring } from '@/lib/motion'
 import { usePageTitle } from '@/lib/usePageTitle'
 import { cn, hashString } from '@/lib/utils'
-import { useApp } from '@/store/app-store'
 import { PageHero } from '@/components/site/PageHero'
 import { AccordionItem } from '@/components/ui/Accordion'
 import { Button } from '@/components/ui/Button'
@@ -59,7 +58,6 @@ function downloadIcs(title: string, start: Date) {
 
 function BookingWidget() {
   const [params] = useSearchParams()
-  const { dispatch } = useApp()
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState(1)
   const [course, setCourse] = useState(getCourse(params.get('course') ?? '')?.slug ?? '')
@@ -80,7 +78,6 @@ function BookingWidget() {
     setDir(n > step ? 1 : -1)
     setStep(n)
     if (n === 3) {
-      dispatch({ type: 'booking', booking: { course: chosen?.title ?? 'Not sure yet', date: day!.toISOString(), slot, name: form.name } })
       window.setTimeout(() => celebrateFrom(doneRef.current), 450)
     }
   }
@@ -349,7 +346,7 @@ export default function Contact() {
         </div>
       </section>
 
-      <section className="container-x pb-24">
+      <section id="faq" className="container-x scroll-mt-24 pb-24">
         <SectionHeader eyebrow="FAQ" title="Questions we hear every day." align="center" />
         <div className="mx-auto mt-10 max-w-3xl divide-y divide-line rounded-3xl border border-line bg-surface">
           {faqs.map((f, i) => (

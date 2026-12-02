@@ -1,7 +1,8 @@
 # WissensTecknik — Design System & Architecture
 
-A frontend-only, agency-grade prototype of the WissensTecknik Careers marketing site
-and LMS portal. Everything is mock data + client-side state; there is no backend.
+A frontend-only, agency-grade prototype of the WissensTecknik Careers marketing site.
+Everything is mock data + client-side state; there is no backend. (The logged-in LMS
+portal is out of scope for now.)
 
 ---
 
@@ -13,9 +14,9 @@ and LMS portal. Everything is mock data + client-side state; there is no backend
    *guide attention* (staggered reveals, active-tab pill), *give spatial context*
    (page and drawer transitions, shared-layout indicators), or *reward progress*
    (progress fills, badge unlocks, confetti on completion). No idle bouncing.
-3. **One system, two surfaces.** The marketing site and the portal share tokens,
-   type and components; dark "ink" sections and the portal's dark mode are the
-   same token set re-scoped with `data-theme="dark"`.
+3. **One token set, two moods.** Light content sections and dark "ink" bands
+   (hero, page headers, footer) use the same tokens, re-scoped with
+   `data-theme="dark"` on the band.
 4. **Data is the loudest thing in a chart.** Thin marks, hairline grids, text in text
    colours, legends for 2+ series, hover tooltips on every plot.
 
@@ -89,24 +90,19 @@ src/
 ├─ App.tsx                  Route table + top-level AnimatePresence
 ├─ index.css                Tokens, base layer, utilities (grain, grid bg, masks)
 ├─ lib/                     cn(), formatters, motion tokens, hooks, confetti, dates
-├─ store/                   AppProvider: role, theme, progress, notes, quiz,
-│                           assignments, badges, certificate (localStorage-backed)
+├─ store/                   ToastProvider (feedback for actions without a backend)
 ├─ data/                    Courses (+ curricula), mentors, stories, partners,
-│                           FAQs, portal data (schedule, assignments, quiz, skills)
+│                           FAQs, placement curves, methodology
 ├─ components/
 │  ├─ ui/                   Button, Badge, Avatar, Logo, Reveal, Counter,
 │  │                        ProgressBar, ProgressRing, SpotlightCard, PillTabs,
 │  │                        Accordion, Drawer/Modal, Toast, CourseCover, Field…
-│  ├─ charts/               AreaChart, ColumnChart, RadarChart, Heatmap, Sparkline
-│  ├─ site/                 Navbar, Footer, HeroScene (R3F), Bento tiles,
-│  │                        CourseCard, StoryCard, MentorCard, LearningLoop…
-│  └─ portal/               Sidebar, Topbar, KPI cards, LessonPlayer, QuizDrawer,
-│                           Certificate, LiveRoom…
+│  ├─ charts/               AreaChart (monotone curves, crosshair tooltip), Legend
+│  └─ site/                 Navbar, Footer, HeroScene (R3F), Bento tiles,
+│                           CourseCard, StoryCard, MentorCard, LearningLoop…
 ├─ layouts/                 SiteLayout (Lenis, navbar, page transitions)
-│                           PortalLayout (sidebar, topbar, view transitions)
 └─ pages/                   Home, Courses, CourseDetail, About, Stories, Contact,
-   └─ portal/               Auth, NotFound · Dashboard, MyCourses, Learn,
-                            LiveClasses, Assignments, Achievements, Instructor
+                            NotFound
 ```
 
 ### Routes
@@ -119,19 +115,12 @@ src/
 | `/about` | Mission, learning loop, mentors directory |
 | `/stories` | Alumni stories, filters, before → after timelines |
 | `/contact` | Multi-step demo booking + FAQ |
-| `/auth` | Split-screen login/sign-up + Quick Demo Login |
-| `/app` | Student dashboard |
-| `/app/courses` | My courses |
-| `/app/learn/:courseSlug/:lessonId?` | Lesson player (notes, resources, syllabus) |
-| `/app/live` | Live class schedule + replays + live room |
-| `/app/assignments` | Assignments, quiz drawer, project submission |
-| `/app/achievements` | Skills radar, badges, certificate claim |
-| `/app/instructor` | Instructor overview (cohort, grading queue) |
+| `*` | 404 with routes back into the site |
 
 ### State model (client only)
 
-`AppProvider` holds a single reducer persisted to `localStorage` (guarded with
-try/catch so private mode still works): `role`, `theme`, `completedLessons`,
-`notes`, `assignments` status, `quizResult`, `unlockedBadges`,
-`certificateClaimed`, `bookings`. A "Reset demo" action in the portal menu restores
-the seeded state so the client can replay the journey.
+There is no global app store. Filters live in the URL (`/courses?q=&cat=&level=&dur=&sort=`)
+so views are shareable and survive refresh; forms and widgets keep local component
+state; `ToastProvider` gives every action without a backend (downloads, reminders,
+bookings) visible feedback; the navbar's auto-hide state is a tiny external store
+(`lib/navState`) so sticky sub-bars can follow it.

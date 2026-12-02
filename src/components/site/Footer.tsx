@@ -14,12 +14,12 @@ const cols = [
     ],
   },
   {
-    title: 'Portal',
+    title: 'Explore',
     links: [
-      { to: '/auth', label: 'Log in' },
-      { to: '/auth?mode=signup', label: 'Create account' },
-      { to: '/auth?demo=student', label: 'Student demo' },
-      { to: '/auth?demo=instructor', label: 'Instructor demo' },
+      { to: '/courses', label: 'All courses' },
+      { to: '/courses?level=Beginner', label: 'Beginner friendly' },
+      { to: '/stories', label: 'Placement outcomes' },
+      { to: '/contact#faq', label: 'FAQs' },
     ],
   },
 ]

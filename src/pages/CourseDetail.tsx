@@ -24,7 +24,7 @@ import {
   Video,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { cohortDates, courses, emi, getCourse, totalHours, totalLessons, type Course, type LessonType } from '@/data/courses'
 import { getMentor } from '@/data/people'
 import { faqs } from '@/data/site'
@@ -35,7 +35,6 @@ import { usePageTitle } from '@/lib/usePageTitle'
 import { useMediaQuery } from '@/lib/hooks'
 import { useNavHidden } from '@/lib/navState'
 import { cn, formatINR, formatNumber } from '@/lib/utils'
-import { useApp } from '@/store/app-store'
 import { useToast } from '@/store/toast'
 import { CourseCard } from '@/components/site/Cards'
 import { AccordionItem } from '@/components/ui/Accordion'
@@ -266,8 +265,6 @@ export default function CourseDetail() {
   const { slug } = useParams()
   const course = getCourse(slug)
   usePageTitle(course?.title ?? 'Course')
-  const navigate = useNavigate()
-  const { dispatch } = useApp()
   const [open, setOpen] = useState<Set<number>>(new Set([0]))
   const [faqOpen, setFaqOpen] = useState<number | null>(0)
   const [enrol, setEnrol] = useState<'idle' | 'confirm' | 'done'>('idle')
@@ -693,16 +690,10 @@ export default function CourseDetail() {
                 </motion.svg>
               </div>
               <h3 className="mt-5 font-display text-2xl font-bold tracking-tight">Seat reserved!</h3>
-              <p className="mt-2 text-sm text-muted">Welcome to {course.short} · Cohort 15. Your onboarding kit and mentor intro are waiting in the student portal.</p>
+              <p className="mt-2 text-sm text-muted">Welcome to {course.short} · Cohort 15. Your onboarding kit and mentor intro are on their way to your inbox.</p>
               <div className="mt-6 grid gap-2">
-                <Button
-                  onClick={() => {
-                    dispatch({ type: 'login', role: 'student' })
-                    navigate('/app')
-                  }}
-                  iconRight={<ArrowRight className="size-4" />}
-                >
-                  Go to my dashboard
+                <Button to={`/contact?course=${course.slug}`} iconRight={<ArrowRight className="size-4" />}>
+                  Book an onboarding call
                 </Button>
                 <Button variant="ghost" onClick={() => setEnrol('idle')}>
                   Keep exploring

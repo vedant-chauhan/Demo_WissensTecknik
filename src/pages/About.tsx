@@ -87,6 +87,7 @@ function LearningLoop() {
             strokeWidth={3}
             strokeLinecap="round"
             strokeDasharray={2 * Math.PI * R}
+            initial={{ strokeDashoffset: 2 * Math.PI * R }}
             animate={{ strokeDashoffset: 2 * Math.PI * R * (1 - (active + 1) / n) }}
             transition={{ duration: 0.9, ease: ease.out }}
             style={{ rotate: -90, transformOrigin: '200px 200px' }}
