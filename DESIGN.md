@@ -26,10 +26,10 @@ static file host or sub-path.
    course cover morphing into the program page tells you where you went; the chart
    bars grow from "before" to "after" because that is the story.
 3. **Touch it.** Each page has at least one thing you can physically play with:
-   particles, physics pills, a 3D orbit, a compare slider, throwable letters, a card
+   a liquid field and melting type, physics pills, a 3D orbit, a compare slider, throwable letters, a card
    that writes your name.
 4. **Motion is optional.** `prefers-reduced-motion` turns every effect into its
-   resting state (static pile, no scrub, no particles morph), and content never
+   resting state (static pile, no scrub, a still frame of the liquid field), and content never
    depends on an animation finishing.
 
 ---
@@ -75,7 +75,7 @@ Easing: `ease-expo` (`.19,1,.22,1`) for reveals, `[.76,0,.24,1]` for wipes and r
 | Smooth scroll | Lenis 1.1, driven by the GSAP ticker | `SiteLayout` (`window.__lenis`) |
 | Scroll choreography | GSAP 3.13 + ScrollTrigger via `useGsap` (a `gsap.context` that reverts on unmount) | pins, scrubs, sticky stacks |
 | Component state | Framer Motion 11 | page curtain, `layoutId` pills, shared cover morph, drawers |
-| WebGL | Three.js (raw `ShaderMaterial` points) | Home particle hero |
+| WebGL | Raw WebGL, one fragment shader (no library) | Home liquid field |
 | Physics | Matter.js (bodies rendered as DOM) | Home toolkit, Contact letters |
 
 Intro flow: `Preloader` counts to 100 → `markIntroDone()` → `useOnReveal(cb)` fires each
@@ -88,7 +88,7 @@ the page name and call the same hook after `ENTER_DELAY`.
 
 | Component | What it does |
 |---|---|
-| `ParticleText` | ~11k GPU particles sampled from text; morphs between words, scatters from the cursor, shockwave on click, explodes on scroll. Pauses offscreen; falls back on no-WebGL. |
+| `LiquidField` | Domain-warped noise in the brand colours, rendered at half resolution. The cursor bends it like a lens, a click sends one ripple out, and scrolling sinks it back into ink. Pauses offscreen; one still frame under reduced motion; CSS gradient if WebGL is missing. |
 | `PhysicsPlayground` | Rigid bodies that drop in when the section is seen; drag, throw, shove with the cursor. Optional `x` per item drops it into a slot (Contact spells SAY HELLO). |
 | `SplitReveal` | Masked word/char rise on view or on page reveal; `*word*` → serif italic, `/` → line break. |
 | `ScrollWords` | Read-along paragraph whose words light up with scroll; `{n}` inserts media pills. |
@@ -107,7 +107,7 @@ the page name and call the same hook after `ENTER_DELAY`.
 
 | Page | Signature interactions |
 |---|---|
-| **Home** | Particle hero (LEARN → BUILD → GET HIRED); crossing velocity ribbons; read-along manifesto + odometers; pinned horizontal six-step journey with mini UIs; course index with cursor-following preview; physics tool pile; draggable stories rail. |
+| **Home** | Liquid-field hero with kinetic type (Learn. → Build. → Get hired.) whose letters thin out around the cursor; click for the next word; crossing velocity ribbons; read-along manifesto + odometers; pinned horizontal six-step journey with mini UIs; hover-flood course index; physics tool pile; draggable stories rail. |
 | **Courses** | Category quick-jump + velocity tape of programs; sticky filter bar (category pill, level, search, Grid / List / Orbit views); tilt cards; 3D orbit carousel with inertia; full-screen program takeover synced to `?course=slug` with a shared-cover morph, curriculum accordion, cohort picker and "Reserve my seat" confetti. |
 | **Why us** | "Not another ~~course.~~ a career engine." strike-and-replace hero; flashlight list of refusals; five sticky promise cards that stack and recede; auto-sweeping, draggable Them-vs-Us slider. |
 | **Stories** | Slot-machine hero (from *role* → to *role*); sortable before/after salary chart; track-filtered story cards opening a timeline drawer; three-column wall of love; a story card that renders your typed name. |

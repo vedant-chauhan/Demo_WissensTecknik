@@ -38,7 +38,7 @@ export function Cursor() {
       if (!shown) {
         shown = true
         gsap.set([ring.current, dot.current, disc.current], { x: e.clientX, y: e.clientY })
-        gsap.to([ring.current, dot.current], { opacity: 1, duration: 0.3 })
+        gsap.to([ring.current, dot.current, disc.current], { opacity: 1, duration: 0.3 })
       }
       rx(e.clientX), ry(e.clientY), dx(e.clientX), dy(e.clientY), cx(e.clientX), cy(e.clientY)
     }
@@ -46,7 +46,8 @@ export function Cursor() {
       const t = e.target as HTMLElement | null
       if (!t?.closest) return
       const labelled = t.closest<HTMLElement>('[data-cursor]')
-      if (labelled) {
+      // data-cursor="auto" carves controls out of a labelled area (e.g. the CTAs inside the click-anywhere hero)
+      if (labelled && labelled.dataset.cursor !== 'auto') {
         const v = labelled.dataset.cursor!
         if (v === 'hide') return setMode('hidden')
         setLabel(v)
@@ -96,7 +97,8 @@ export function Cursor() {
           <div className="size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white transition-opacity duration-200" style={{ opacity: mode === 'default' ? 1 : 0 }} />
         </div>
       </div>
-      <div ref={disc} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[121]">
+      {/* hidden until the first real mouse move, so a page loading under a still pointer never shows a stray disc */}
+      <div ref={disc} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[121] opacity-0">
         <div
           className="flex size-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-electric font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-glow transition-[transform,opacity] duration-500 ease-expo"
           style={{ transform: `translate(-50%, -50%) scale(${mode === 'label' ? 1 : 0})`, opacity: mode === 'label' ? 1 : 0 }}

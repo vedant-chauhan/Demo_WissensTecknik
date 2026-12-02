@@ -1,44 +1,15 @@
 import { ArrowUpRight } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Course } from '@/data/courses'
-import { finePointer, gsap, reducedMotion } from '@/lib/gsap'
-import { cn } from '@/lib/utils'
 import { CourseCover } from '@/components/ui/CourseCover'
 
 /**
- * Editorial index of programs. Hovering a row floods it with ink and a preview card
- * trails the cursor — leaning into the direction you move — while its artwork
- * slides to the hovered program like a film strip.
+ * Editorial index of programs. Hovering a row floods it with ink, slides the title
+ * and turns the arrow into a mint "go" button.
  */
 export function CourseHoverList({ courses, onOpen, startIndex = 1 }: { courses: Course[]; onOpen?: (slug: string) => void; startIndex?: number }) {
-  const wrap = useRef<HTMLDivElement>(null)
-  const card = useRef<HTMLDivElement>(null)
-  const [active, setActive] = useState(0)
-  const [show, setShow] = useState(false)
-
-  useEffect(() => {
-    const el = wrap.current
-    const c = card.current
-    if (!el || !c || !finePointer() || reducedMotion()) return
-    const xTo = gsap.quickTo(c, 'x', { duration: 0.7, ease: 'power3.out' })
-    const yTo = gsap.quickTo(c, 'y', { duration: 0.7, ease: 'power3.out' })
-    const rTo = gsap.quickTo(c, 'rotation', { duration: 0.9, ease: 'power3.out' })
-    let lastX = 0
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect()
-      const x = e.clientX - r.left
-      xTo(x)
-      yTo(e.clientY - r.top)
-      rTo(gsap.utils.clamp(-14, 14, (e.clientX - lastX) * 0.6))
-      lastX = e.clientX
-    }
-    el.addEventListener('pointermove', move)
-    return () => el.removeEventListener('pointermove', move)
-  }, [])
-
   return (
-    <div ref={wrap} className="relative" onPointerEnter={() => setShow(true)} onPointerLeave={() => setShow(false)}>
+    <div className="relative">
       <ul className="border-t border-fg">
         {courses.map((c, i) => {
           const inner = (
@@ -61,7 +32,7 @@ export function CourseHoverList({ courses, onOpen, startIndex = 1 }: { courses: 
           )
           const cls = 'group relative flex w-full items-center overflow-hidden border-b border-fg/20 px-2 py-5 text-left sm:px-4 sm:py-7'
           return (
-            <li key={c.slug} onPointerEnter={() => setActive(i)}>
+            <li key={c.slug}>
               {onOpen ? (
                 <button className={cls} onClick={() => onOpen(c.slug)} data-cursor="Open">
                   {inner}
@@ -76,25 +47,6 @@ export function CourseHoverList({ courses, onOpen, startIndex = 1 }: { courses: 
         })}
       </ul>
 
-      <div ref={card} aria-hidden className="pointer-events-none absolute left-0 top-0 z-20 hidden lg:block">
-        <div
-          className={cn(
-            'h-[250px] w-[360px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl shadow-lift transition-[transform,opacity] duration-500 ease-expo',
-            show ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
-          )}
-        >
-          <div className="h-full transition-transform duration-700 ease-expo" style={{ transform: `translateY(-${active * 100}%)` }}>
-            {courses.map((c) => (
-              <div key={c.slug} className="relative h-full">
-                <CourseCover course={c} className="absolute inset-0" />
-                <span className="absolute bottom-3 left-3 rounded-full bg-black/40 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur">
-                  {c.placementRate}% placed · ★ {c.rating}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
   )
 }
