@@ -285,7 +285,7 @@ export function ColumnChart({
                   d={path}
                   fill={isHi ? 'rgb(var(--brand))' : 'rgb(var(--brand) / 0.35)'}
                   style={{ transformOrigin: `${x + barW / 2}px ${pad.t + h}px` }}
-                  initial={{ scaleY: reduce ? 1 : 0 }}
+                  initial={{ scaleY: reduce ? 1 : 0, opacity: 1 }}
                   animate={{ scaleY: inView ? 1 : 0, opacity: dim ? 0.5 : 1 }}
                   transition={{ scaleY: { duration: 0.9, ease: ease.out, delay: reduce ? 0 : 0.05 * i }, opacity: { duration: 0.15 } }}
                 />

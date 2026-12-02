@@ -31,16 +31,16 @@ import { PillTabs } from '@/components/ui/Tabs'
 import { Avatar, Kbd, LiveDot, Logo } from '@/components/ui/primitives'
 
 export const studentNav = [
-  { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/app/courses', label: 'My courses', icon: BookOpen },
-  { to: '/app/live', label: 'Live classes', icon: RadioTower },
-  { to: '/app/assignments', label: 'Assignments', icon: ClipboardCheck },
-  { to: '/app/achievements', label: 'Achievements', icon: Award },
+  { to: '/app', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
+  { to: '/app/courses', label: 'My courses', short: 'Courses', icon: BookOpen },
+  { to: '/app/live', label: 'Live classes', short: 'Live', icon: RadioTower },
+  { to: '/app/assignments', label: 'Assignments', short: 'Tasks', icon: ClipboardCheck },
+  { to: '/app/achievements', label: 'Achievements', short: 'Awards', icon: Award },
 ]
 
 export const instructorNav = [
-  { to: '/app/instructor', label: 'Cohort overview', icon: Users, end: true },
-  { to: '/app/live', label: 'Live classes', icon: RadioTower },
+  { to: '/app/instructor', label: 'Cohort overview', short: 'Cohort', icon: Users, end: true },
+  { to: '/app/live', label: 'Live classes', short: 'Live', icon: RadioTower },
 ]
 
 export function useNavItems() {
@@ -141,7 +141,7 @@ export function BottomNav() {
               <>
                 {isActive && <motion.span layoutId="bottom-active" transition={spring.snappy} className="absolute top-0 h-0.5 w-8 rounded-full bg-brand" />}
                 <it.icon className="size-5" />
-                <span className="truncate">{it.label.split(' ')[0]}</span>
+                <span className="truncate">{it.short}</span>
               </>
             )}
           </NavLink>
@@ -180,9 +180,9 @@ export function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-8">
-        <Link to="/" className="lg:hidden" aria-label="Home">
+        <div className="lg:hidden">
           <Logo compact to="/" />
-        </Link>
+        </div>
         <AnimatePresence mode="wait" initial={false}>
           <motion.h1
             key={title}
