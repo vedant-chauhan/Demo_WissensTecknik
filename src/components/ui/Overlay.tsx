@@ -49,7 +49,7 @@ export function Drawer({
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[80]" data-theme={theme}>
+        <div className="fixed inset-0 z-[90]" data-theme={theme}>
           <motion.div
             className="absolute inset-0 bg-ink-950/50 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}

@@ -1,126 +1,136 @@
 # WissensTecknik — Design System & Architecture
 
-A frontend-only, agency-grade prototype of the WissensTecknik Careers marketing site.
-Everything is mock data + client-side state; there is no backend. (The logged-in LMS
-portal is out of scope for now.)
+A frontend-only showcase of the WissensTecknik Careers marketing site: six pages
+(Home, Courses, Why us, Stories, About, Contact), built to show what kind of
+interaction design and motion we can ship. All content is mock data, all partner
+companies are fictional, and there is no backend.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check + production build into dist/
+```
+
+`VITE_ROUTER=hash VITE_BASE=./ npm run build` produces a build that works from any
+static file host or sub-path.
 
 ---
 
-## 1. Design principles
+## 1. Principles
 
-1. **Credible first, flashy second.** Career-focused tone: cohorts, mentors, projects,
-   placement outcomes. Visual craft supports trust — it never replaces information.
-2. **Motion with a job.** Every animation does one of three things:
-   *guide attention* (staggered reveals, active-tab pill), *give spatial context*
-   (page and drawer transitions, shared-layout indicators), or *reward progress*
-   (progress fills, badge unlocks, confetti on completion). No idle bouncing.
-3. **One token set, two moods.** Light content sections and dark "ink" bands
-   (hero, page headers, footer) use the same tokens, re-scoped with
-   `data-theme="dark"` on the band.
-4. **Data is the loudest thing in a chart.** Thin marks, hairline grids, text in text
-   colours, legends for 2+ series, hover tooltips on every plot.
+1. **Editorial, not template.** Cream paper and ink bands, a giant display face set
+   tight, one italic serif word per headline, mono labels like `(03) —— Programs`,
+   numbered figures (`Fig. 2 — …`) under anything that states a number.
+2. **Every effect has a job.** If an animation does not explain, reward or invite an
+   action, it is cut. Examples: the strike-through on Why us *is* the argument; the
+   course cover morphing into the program page tells you where you went; the chart
+   bars grow from "before" to "after" because that is the story.
+3. **Touch it.** Each page has at least one thing you can physically play with:
+   particles, physics pills, a 3D orbit, a compare slider, throwable letters, a card
+   that writes your name.
+4. **Motion is optional.** `prefers-reduced-motion` turns every effect into its
+   resting state (static pile, no scrub, no particles morph), and content never
+   depends on an animation finishing.
 
 ---
 
 ## 2. Tokens
 
-All colours are CSS variables holding RGB channels (so Tailwind alpha modifiers
-work: `bg-brand/10`). They are defined on `:root` (light) and re-defined for any
-subtree under `[data-theme="dark"]`.
+Colours are CSS variables holding RGB channels (`bg-fg/10` works) defined on `:root`
+and re-scoped per band with `data-theme`:
 
-| Role | Light | Dark | Tailwind |
+| Theme | `bg` | `fg` | Used for |
 |---|---|---|---|
-| Page background | `#F4F5F8` | `#070A16` | `bg-bg` |
-| Surface (cards) | `#FFFFFF` | `#0D1226` | `bg-surface` |
-| Surface 2 (wells, tracks) | `#EDEFF4` | `#141A33` | `bg-surface-2` |
-| Foreground | `#0A0E1F` | `#EEF1FA` | `text-fg` |
-| Muted text | `#596277` | `#8E97B3` | `text-muted` |
-| Hairline | `#E2E5EC` | `#1E2542` | `border-line` |
-| **Brand — electric blue** | `#2F5BFF` | `#5B7CFF` | `bg-brand` |
-| Violet (gradients only) | `#7C5CFF` | `#9A82FF` | `bg-violet` |
-| Accent — mint/emerald (progress, success) | `#0FB57E` | `#2EE6A6` | `bg-accent` |
-| Warning (deadlines) | `#E59A0B` | `#FBB315` | `bg-warn` |
-| Danger | `#E5484D` | `#F2686C` | `bg-danger` |
+| `paper` (default) | `#F2EEE6` | `#0A0A0C` | Content sections |
+| `ink` | `#0A0A0C` | `#F2EEE6` | Heroes, timelines, footer |
+| `electric` | `#3D5BFF` | white | Partner band, promise cards, compare "us" side |
+| `mint` | `#2EE6A6` | ink | CTA bands |
 
-**Chart series** (validated for colour-vision deficiency, adjacent ΔE ≥ 12.6 in both modes):
-`series-1` brand blue · `series-2` orange `#F47230 / #E76624` · `series-3` aqua `#00B894 / #00A888`.
-Orange/aqua are under 3:1 on white, so every multi-series chart ships a legend + direct labels.
+Fixed palette (always the same colour, whatever the theme): ink `#0A0A0C`,
+paper `#F2EEE6`, electric `#3D5BFF`, mint `#2EE6A6`, lilac `#B9A6FF`, sun `#FFB547`,
+flare `#FF5B37` (strike-throughs, "seats left", errors).
 
-**Gradients:** `brand → violet` for identity moments (logo, hero highlight, certificate);
-never on body text blocks.
+**Chart colours.** The Stories salary chart uses lilac `#8B7BE8` for "before" (a hollow
+ring) and green `#1AB884` for "after" (a filled dot). It passes all six palette checks
+on the ink surface, and shape is a second cue so colour is never the only one. It also
+has a legend, a hover tooltip on each row and a screen-reader table.
 
-### Typography
+### Type
 
-| Role | Family | Use |
+| Role | Family | Notes |
 |---|---|---|
-| Display | **Plus Jakarta Sans** (variable, 600–800, tight tracking −0.035em) | Headlines, hero, section titles, marketing counters |
-| Body / UI | **Inter** (variable) | Paragraphs, controls, dashboard figures, chart text |
-| Mono | **JetBrains Mono** | Eyebrows, timestamps, codes, small meta labels |
+| Display | **Bricolage Grotesque** (variable: wght 200–800, wdth 75–100) | `text-mega` 15vw · `text-giant` 10vw · `text-huge` 7vw · `text-big` 4.6vw, tracking −0.04 to −0.055em. The footer wordmark and 404 animate `wght`/`wdth` by cursor distance. |
+| Accent | **Instrument Serif** italic | One word per headline via `*word*` markup in `SplitReveal` |
+| Body | **Inter** (variable) | Paragraphs, UI |
+| Labels | **JetBrains Mono** | 11px, uppercase, 0.18em tracking (`.label`) |
 
-Scale (fluid with `clamp`): `display-xl` 56→104px · `display-lg` 40→72px ·
-`display-md` 32→48px · `h3` 22–24px · body 15–17px · meta 12–13px mono uppercase.
-
-### Shape, depth, spacing
-
-- Radii: `xl` 14px (controls), `2xl` 20px (cards), `3xl` 28px (feature panels), full (pills).
-- Elevation: hairline border first, shadow second. `shadow-card` (soft, low) and
-  `shadow-lift` (hover). Dark surfaces use inner highlight `ring-white/5` instead of shadow.
-- 4-pt spacing grid; sections breathe at `py-24 → py-32`; content max-width 1240px.
-
-### Motion tokens (`src/lib/motion.ts`)
-
-| Token | Value | Used for |
-|---|---|---|
-| `ease.out` | `cubic-bezier(.16,1,.3,1)` | Reveals, entrances |
-| `ease.inOut` | `cubic-bezier(.65,0,.35,1)` | Page wipes, progress fills |
-| `spring.snappy` | stiffness 420, damping 34 | Tab pills, layout, toggles |
-| `spring.soft` | stiffness 140, damping 20 | Hover lift, parallax |
-| Durations | 0.18 micro · 0.4 UI · 0.7 reveal · 1.2 hero | |
-
-`MotionConfig reducedMotion="user"` + checks in the 3D scene, counters and Lenis
-make the whole app respect *prefers-reduced-motion*.
+Easing: `ease-expo` (`.19,1,.22,1`) for reveals, `[.76,0,.24,1]` for wipes and rolls.
 
 ---
 
-## 3. Component architecture
+## 3. Motion stack
+
+| Layer | Tool | Where |
+|---|---|---|
+| Smooth scroll | Lenis 1.1, driven by the GSAP ticker | `SiteLayout` (`window.__lenis`) |
+| Scroll choreography | GSAP 3.13 + ScrollTrigger via `useGsap` (a `gsap.context` that reverts on unmount) | pins, scrubs, sticky stacks |
+| Component state | Framer Motion 11 | page curtain, `layoutId` pills, shared cover morph, drawers |
+| WebGL | Three.js (raw `ShaderMaterial` points) | Home particle hero |
+| Physics | Matter.js (bodies rendered as DOM) | Home toolkit, Contact letters |
+
+Intro flow: `Preloader` counts to 100 → `markIntroDone()` → `useOnReveal(cb)` fires each
+page's entrance choreography. Later navigations play a five-column ink curtain with
+the page name and call the same hook after `ENTER_DELAY`.
+
+---
+
+## 4. FX library (`src/components/fx`)
+
+| Component | What it does |
+|---|---|
+| `ParticleText` | ~11k GPU particles sampled from text; morphs between words, scatters from the cursor, shockwave on click, explodes on scroll. Pauses offscreen; falls back on no-WebGL. |
+| `PhysicsPlayground` | Rigid bodies that drop in when the section is seen; drag, throw, shove with the cursor. Optional `x` per item drops it into a slot (Contact spells SAY HELLO). |
+| `SplitReveal` | Masked word/char rise on view or on page reveal; `*word*` → serif italic, `/` → line break. |
+| `ScrollWords` | Read-along paragraph whose words light up with scroll; `{n}` inserts media pills. |
+| `Odometer` | Digit reels that spin into a value. |
+| `Scramble` | Glyph-scramble text on load/view/hover. |
+| `ProximityText` | Variable-font weight/width follows the cursor (wave on touch). |
+| `VelocityMarquee` | Marquee whose speed, direction and skew follow scroll velocity. |
+| `Flashlight` | Cursor torch over a ghosted copy (Why us "things we refuse to do"). |
+| `Mark`, `Arrow`, `Sparkle` | Hand-drawn SVG underline/circle/strike/box, arrow and star that draw on. |
+| `Magnetic`, `CircleCTA` | Magnetic hover; round CTA with a spinning caption sized to the ring. |
+| `Cursor` | Blend-mode ring + dot; a labelled disc for `data-cursor="Drag|Open|Throw|…"`. |
+
+---
+
+## 5. Pages
+
+| Page | Signature interactions |
+|---|---|
+| **Home** | Particle hero (LEARN → BUILD → GET HIRED); crossing velocity ribbons; read-along manifesto + odometers; pinned horizontal six-step journey with mini UIs; course index with cursor-following preview; physics tool pile; draggable stories rail. |
+| **Courses** | Category quick-jump + velocity tape of programs; sticky filter bar (category pill, level, search, Grid / List / Orbit views); tilt cards; 3D orbit carousel with inertia; full-screen program takeover synced to `?course=slug` with a shared-cover morph, curriculum accordion, cohort picker and "Reserve my seat" confetti. |
+| **Why us** | "Not another ~~course.~~ a career engine." strike-and-replace hero; flashlight list of refusals; five sticky promise cards that stack and recede; auto-sweeping, draggable Them-vs-Us slider. |
+| **Stories** | Slot-machine hero (from *role* → to *role*); sortable before/after salary chart; track-filtered story cards opening a timeline drawer; three-column wall of love; a story card that renders your typed name. |
+| **About** | Window that opens to full-bleed on scroll (pinned); read-along origin story; timeline whose line draws as you scroll and lights each year; hover-to-open value panels; mentor grid with bio reveal + drawer. |
+| **Contact** | Throwable SAY HELLO letters; copy-email pill; mad-libs booking form (inline fields, day/time chips, validation shake) that ends in confetti + a downloadable `.ics` (slot times are IST); hover-flood channel rows; FAQ (`/contact#faq`). Accepts `?course=`, `?name=`, `?topic=mentor`. |
+
+---
+
+## 6. Structure
 
 ```
 src/
-├─ main.tsx                 Router (Browser or Hash via VITE_ROUTER), providers
-├─ App.tsx                  Route table + top-level AnimatePresence
-├─ index.css                Tokens, base layer, utilities (grain, grid bg, masks)
-├─ lib/                     cn(), formatters, motion tokens, hooks, confetti, dates
-├─ store/                   ToastProvider (feedback for actions without a backend)
-├─ data/                    Courses (+ curricula), mentors, stories, partners,
-│                           FAQs, placement curves, methodology
-├─ components/
-│  ├─ ui/                   Button, Badge, Avatar, Logo, Reveal, Counter,
-│  │                        ProgressBar, ProgressRing, SpotlightCard, PillTabs,
-│  │                        Accordion, Drawer/Modal, Toast, CourseCover, Field…
-│  ├─ charts/               AreaChart (monotone curves, crosshair tooltip), Legend
-│  └─ site/                 Navbar, Footer, HeroScene (R3F), Bento tiles,
-│                           CourseCard, StoryCard, MentorCard, LearningLoop…
-├─ layouts/                 SiteLayout (Lenis, navbar, page transitions)
-└─ pages/                   Home, Courses, CourseDetail, About, Stories, Contact,
-                            NotFound
+  components/
+    fx/        motion + interaction primitives (above)
+    home/      Home sections
+    courses/   CourseCard, Orbit, Takeover
+    site/      Navbar, Footer, SectionHead/Fig, MeshArt/Monogram, CourseHoverList, StoryCard, Partners
+    ui/        Button, Accordion, Drawer/Modal, CourseCover
+  data/        courses, people (mentors, stories, partners), site (stats, faqs, journey)
+  layouts/     SiteLayout (Lenis, preloader, cursor, curtain transitions)
+  lib/         gsap (useGsap, getLenis), intro (useOnReveal), dates, hooks, confetti, utils
+  pages/       Home, Courses, WhyUs, Stories, About, Contact, NotFound
 ```
 
-### Routes
-
-| Path | View |
-|---|---|
-| `/` | Home — hero (3D node network), bento, journey, courses, outcomes, stories |
-| `/courses` | Catalogue — search + category/level/duration filters + sort |
-| `/courses/:slug` | Course detail — sticky enrol card, syllabus accordion, mentor, certificate |
-| `/about` | Mission, learning loop, mentors directory |
-| `/stories` | Alumni stories, filters, before → after timelines |
-| `/contact` | Multi-step demo booking + FAQ |
-| `*` | 404 with routes back into the site |
-
-### State model (client only)
-
-There is no global app store. Filters live in the URL (`/courses?q=&cat=&level=&dur=&sort=`)
-so views are shareable and survive refresh; forms and widgets keep local component
-state; `ToastProvider` gives every action without a backend (downloads, reminders,
-bookings) visible feedback; the navbar's auto-hide state is a tiny external store
-(`lib/navState`) so sticky sub-bars can follow it.
+`/courses/:slug` redirects to `/courses?course=slug`, so older links still open the
+program takeover.

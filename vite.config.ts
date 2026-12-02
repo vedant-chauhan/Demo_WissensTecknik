@@ -17,7 +17,9 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
           motion: ['framer-motion'],
-          three: ['three', '@react-three/fiber'],
+          three: ['three'],
+          gsap: ['gsap', 'lenis'],
+          physics: ['matter-js'],
         },
       },
     },

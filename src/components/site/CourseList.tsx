@@ -23,7 +23,7 @@ export function CourseHoverList({ courses, onOpen, startIndex = 1 }: { courses: 
     if (!el || !c || !finePointer() || reducedMotion()) return
     const xTo = gsap.quickTo(c, 'x', { duration: 0.7, ease: 'power3.out' })
     const yTo = gsap.quickTo(c, 'y', { duration: 0.7, ease: 'power3.out' })
-    const rTo = gsap.quickTo(c, 'rotate', { duration: 0.9, ease: 'power3.out' })
+    const rTo = gsap.quickTo(c, 'rotation', { duration: 0.9, ease: 'power3.out' })
     let lastX = 0
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect()

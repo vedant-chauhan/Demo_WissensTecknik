@@ -54,10 +54,11 @@ export function Mark({
   const ref = useRef<SVGSVGElement>(null)
   useDraw(ref, trigger, delay, type === 'circle' ? 1.1 : 0.8)
   const box = {
-    circle: 'inset-x-[-12%] inset-y-[-22%]',
-    underline: 'inset-x-[-2%] top-[78%] h-[0.32em]',
-    strike: 'inset-x-[-4%] top-[42%] h-[0.3em]',
-    box: 'inset-x-[-6%] inset-y-[-10%]',
+    // absolutely positioned SVGs don't stretch between left/right, so size them explicitly
+    circle: 'left-[-12%] w-[124%] top-[-22%] h-[144%]',
+    underline: 'left-[-2%] w-[104%] top-[78%] h-[0.32em]',
+    strike: 'left-[-4%] w-[108%] top-[42%] h-[0.3em]',
+    box: 'left-[-6%] w-[112%] top-[-10%] h-[120%]',
   }[type]
   return (
     <span className={cn('relative inline-block', className)}>

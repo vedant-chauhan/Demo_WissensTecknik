@@ -62,8 +62,11 @@ export function CircleCTA({ to, label = 'Book a free demo', className, size = 16
           <defs>
             <path id={id} d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" />
           </defs>
-          <text className="fill-current font-mono text-[13.5px] uppercase" style={{ letterSpacing: '0.2em' }}>
-            <textPath href={`#${id}`}>{text}</textPath>
+          {/* textLength = circumference, so any label length closes the ring exactly */}
+          <text className="fill-current font-mono uppercase" style={{ fontSize: label.length > 18 ? 12 : 13.5 }}>
+            <textPath href={`#${id}`} textLength={462} lengthAdjust="spacing">
+              {text}
+            </textPath>
           </text>
         </svg>
         <span className="relative flex size-12 items-center justify-center">

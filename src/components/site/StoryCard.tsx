@@ -3,7 +3,12 @@ import type { Story } from '@/data/people'
 import { cn } from '@/lib/utils'
 import { MeshArt, Monogram } from './Art'
 
-export const hike = (s: Story) => Math.round(((s.after.ctc - s.before.ctc) / s.before.ctc) * 100)
+/** % jump in CTC — null for first jobs, where there's no 'before' salary to compare. */
+export const hike = (s: Story) => (s.before.ctc > 0 ? Math.round(((s.after.ctc - s.before.ctc) / s.before.ctc) * 100) : null)
+export const hikeLabel = (s: Story) => {
+  const h = hike(s)
+  return h === null ? `₹${s.after.ctc}L` : `+${h}%`
+}
 
 /** Story as a trading card: generative portrait, the jump in big type, then the human part. */
 export function StoryCard({ story, className, onOpen }: { story: Story; className?: string; onOpen?: () => void }) {
@@ -19,7 +24,7 @@ export function StoryCard({ story, className, onOpen }: { story: Story; classNam
           <Monogram name={story.name} className="absolute -right-[0.04em] -top-[0.16em] text-[8.5rem] leading-none opacity-60" />
         </span>
         <span className="absolute bottom-[4.6rem] left-5 rounded-full bg-black/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white backdrop-blur">{story.track}</span>
-        <span className="absolute bottom-4 left-5 font-display text-6xl font-[650] leading-none tracking-[-0.05em] text-white">+{hike(story)}%</span>
+        <span className="absolute bottom-4 left-5 font-display text-6xl font-[650] leading-none tracking-[-0.05em] text-white">{hikeLabel(story)}</span>
       </MeshArt>
       <div className="flex flex-1 flex-col p-6">
         <p className="label">{story.program}</p>

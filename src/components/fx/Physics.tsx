@@ -7,6 +7,8 @@ export interface PhysicsItem {
   key: string
   node: ReactNode
   className?: string
+  /** Optional drop position as a fraction of the width (0–1). Unset = random. */
+  x?: number
 }
 
 /**
@@ -65,14 +67,15 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
       bodies = nodes.map((n, i) => {
         const w = n.offsetWidth
         const h = n.offsetHeight
+        const fx = items[i]?.x
         const b = Matter.Bodies.rectangle(
-          gsap.utils.random(w / 2 + 10, Math.max(w / 2 + 11, W - w / 2 - 10)),
+          fx === undefined ? gsap.utils.random(w / 2 + 10, Math.max(w / 2 + 11, W - w / 2 - 10)) : gsap.utils.clamp(w / 2 + 2, W - w / 2 - 2, fx * W),
           -h - i * (H / nodes.length) * 0.9 - Math.random() * 80,
           w,
           h,
           { chamfer: { radius: Math.min(h / 2, w / 2) - 0.5 }, restitution: 0.45, friction: 0.08, frictionAir: 0.014, density: 0.0018 },
         )
-        Matter.Body.setAngle(b, (Math.random() - 0.5) * 0.8)
+        Matter.Body.setAngle(b, fx === undefined ? (Math.random() - 0.5) * 0.8 : (Math.random() - 0.5) * 0.06)
         return b
       })
       pointer = Matter.Bodies.circle(-999, -999, 46, { isStatic: true })
@@ -88,7 +91,7 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
 
     const tick = (_t: number, dt: number) => {
       if (!engine || !visible) return
-      Matter.Engine.update(engine, Math.min(dt, 16.667))
+      Matter.Engine.update(engine, Math.min(dt, 1000 / 60))
       sync()
     }
 
