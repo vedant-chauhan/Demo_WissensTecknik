@@ -106,41 +106,56 @@ function Hero() {
 }
 
 /* ───────── Mad-libs form ───────── */
-function Blank({ value, onChange, placeholder, error, type = 'text', label, inputMode, shake }: { value: string; onChange: (v: string) => void; placeholder: string; error?: boolean; type?: string; label: string; inputMode?: 'email' | 'tel' | 'text'; shake: number }) {
+/** Keeps punctuation on the same line as the field before it, so a comma never starts a line. */
+function Glue({ after, children }: { after?: string; children: ReactNode }) {
+  if (!after) return <>{children}</>
   return (
-    <motion.span key={error ? `e${shake}` : 'ok'} animate={error ? { x: [0, -10, 9, -6, 4, 0] } : {}} transition={{ duration: 0.45 }} className="relative mx-[0.15em] inline-grid max-w-full align-baseline">
-      <span aria-hidden className="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre px-[0.1em]">{value || placeholder}</span>
-      <input
-        type={type}
-        inputMode={inputMode}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        aria-label={label}
-        aria-invalid={error || undefined}
-        className={cn(
-          'col-start-1 row-start-1 w-full min-w-[3ch] border-b-[0.06em] bg-transparent px-[0.1em] text-electric outline-none transition-colors placeholder:text-fg/25 focus:border-electric',
-          error ? 'border-flare placeholder:text-flare/60' : 'border-fg/25',
-        )}
-      />
-    </motion.span>
+    <span className="inline-flex max-w-full items-baseline">
+      {children}
+      <span className="shrink-0">{after}</span>
+    </span>
   )
 }
 
-function Choice({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: { v: string; l: string }[]; label: string }) {
+function Blank({ value, onChange, placeholder, error, type = 'text', label, inputMode, shake, after }: { value: string; onChange: (v: string) => void; placeholder: string; error?: boolean; type?: string; label: string; inputMode?: 'email' | 'tel' | 'text'; shake: number; after?: string }) {
+  return (
+    <Glue after={after}>
+      <motion.span key={error ? `e${shake}` : 'ok'} animate={error ? { x: [0, -10, 9, -6, 4, 0] } : {}} transition={{ duration: 0.45 }} className="relative mx-[0.15em] inline-grid min-w-0 max-w-full align-baseline">
+        <span aria-hidden className="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre px-[0.1em]">{value || placeholder}</span>
+        <input
+          type={type}
+          inputMode={inputMode}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          aria-label={label}
+          aria-invalid={error || undefined}
+          className={cn(
+            'col-start-1 row-start-1 w-full min-w-[3ch] border-b-[0.06em] bg-transparent px-[0.1em] text-electric outline-none transition-colors placeholder:text-fg/25 focus:border-electric',
+            error ? 'border-flare placeholder:text-flare/60' : 'border-fg/25',
+          )}
+        />
+      </motion.span>
+    </Glue>
+  )
+}
+
+function Choice({ value, onChange, options, label, after }: { value: string; onChange: (v: string) => void; options: { v: string; l: string }[]; label: string; after?: string }) {
   const current = options.find((o) => o.v === value)?.l ?? options[0].l
   return (
-    <span className="relative mx-[0.15em] inline-grid max-w-full align-baseline">
-      <span aria-hidden className="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre pr-[0.9em]">{current}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="col-start-1 row-start-1 w-full min-w-0 cursor-pointer truncate appearance-none border-b-[0.06em] border-fg/25 bg-transparent pr-[0.9em] text-electric outline-none focus:border-electric">
-        {options.map((o) => (
-          <option key={o.v} value={o.v} className="bg-paper font-sans text-base text-ink">
-            {o.l}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-0 top-1/2 size-[0.5em] -translate-y-1/2 text-electric" />
-    </span>
+    <Glue after={after}>
+      <span className="relative mx-[0.15em] inline-grid min-w-0 max-w-full align-baseline">
+        <span aria-hidden className="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre pr-[0.9em]">{current}</span>
+        <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="col-start-1 row-start-1 w-full min-w-0 cursor-pointer truncate appearance-none border-b-[0.06em] border-fg/25 bg-transparent pr-[0.9em] text-electric outline-none focus:border-electric">
+          {options.map((o) => (
+            <option key={o.v} value={o.v} className="bg-paper font-sans text-base text-ink">
+              {o.l}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-0 top-1/2 size-[0.5em] -translate-y-1/2 text-electric" />
+      </span>
+    </Glue>
   )
 }
 
@@ -184,7 +199,7 @@ function Form() {
   const presetCourse = params.get('course')
   const topic = params.get('topic')
   const programOptions = useMemo(
-    () => [{ v: 'unsure', l: 'not sure yet — help me pick' }, ...courses.map((c) => ({ v: c.slug, l: c.title })), { v: 'mentor', l: 'becoming a mentor' }, { v: 'hiring', l: 'hiring your graduates' }],
+    () => [{ v: 'unsure', l: 'not sure — help me pick' }, ...courses.map((c) => ({ v: c.slug, l: c.title })), { v: 'mentor', l: 'becoming a mentor' }, { v: 'hiring', l: 'hiring your graduates' }],
     [],
   )
   const days = useMemo(() => {
@@ -239,8 +254,8 @@ function Form() {
         <AnimatePresence mode="wait">
           {!done ? (
             <motion.form key="form" onSubmit={onSubmit} noValidate exit={{ opacity: 0, y: -40, transition: { duration: 0.4 } }} className="mt-10">
-              <p className="font-display text-[clamp(1.9rem,4.1vw,4.1rem)] font-[560] leading-[1.32] tracking-[-0.04em]">
-                Hi, I’m <Blank value={name} onChange={setName} placeholder="your name" label="Your name" error={errors.name} shake={shake} />, and I’d like to talk about <Choice value={program} onChange={setProgram} options={programOptions} label="Topic" />. Right now I’m a <Choice value={status} onChange={setStatus} options={statuses} label="Current status" />. Email me at <Blank value={email} onChange={setEmail} placeholder="you@email.com" type="email" inputMode="email" label="Email" error={errors.email} shake={shake} /> or call <Blank value={phone} onChange={setPhone} placeholder="phone (optional)" type="tel" inputMode="tel" label="Phone, optional" error={errors.phone} shake={shake} />.
+              <p className="font-display text-[clamp(1.6rem,4.1vw,4.1rem)] font-[560] leading-[1.32] tracking-[-0.04em]">
+                Hi, I’m <Blank value={name} onChange={setName} placeholder="your name" label="Your name" error={errors.name} shake={shake} after="," /> and I’d like to talk about <Choice value={program} onChange={setProgram} options={programOptions} label="Topic" after="." /> Right now I’m a <Choice value={status} onChange={setStatus} options={statuses} label="Current status" after="." /> Email me at <Blank value={email} onChange={setEmail} placeholder="you@email.com" type="email" inputMode="email" label="Email" error={errors.email} shake={shake} /> or call <Blank value={phone} onChange={setPhone} placeholder="phone (optional)" type="tel" inputMode="tel" label="Phone, optional" error={errors.phone} shake={shake} after="." />
               </p>
 
               <div className="mt-12 grid gap-8 border-t border-fg/15 pt-8 lg:grid-cols-[auto_1fr] lg:gap-14">
@@ -327,8 +342,11 @@ function Channels() {
             <li key={k}>
               <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="group relative flex items-center gap-6 overflow-hidden border-b border-fg/20 px-2 py-7 sm:px-4 sm:py-9">
                 <span className={cn('absolute inset-0 origin-left scale-x-0 transition-transform duration-700 ease-expo group-hover:scale-x-100', tone)} />
-                <span className="relative w-28 shrink-0 font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-colors duration-500 group-hover:text-ink/70 sm:w-40">{k}</span>
-                <span className="relative min-w-0 flex-1 truncate font-display text-[clamp(1.5rem,4vw,4rem)] font-[620] tracking-[-0.045em] transition-[color,transform] duration-700 ease-expo group-hover:translate-x-3 group-hover:text-ink">{v}</span>
+                {/* phones: label above the value, and the value wraps — contact details are never cut off */}
+                <span className="relative flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-6">
+                  <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-colors duration-500 group-hover:text-ink/70 sm:w-40">{k}</span>
+                  <span className="min-w-0 font-display text-[clamp(1.5rem,4vw,4rem)] font-[620] leading-[1.1] tracking-[-0.045em] transition-[color,transform] duration-700 ease-expo [overflow-wrap:anywhere] group-hover:translate-x-3 group-hover:text-ink sm:truncate">{v}</span>
+                </span>
                 <span className="relative flex size-12 shrink-0 items-center justify-center rounded-full border border-fg/25 transition-all duration-700 ease-expo group-hover:rotate-45 group-hover:border-ink group-hover:bg-ink group-hover:text-paper">
                   <ArrowUpRight className="size-5" />
                 </span>

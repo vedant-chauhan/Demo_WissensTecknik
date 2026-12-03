@@ -184,7 +184,8 @@ function Values() {
                 </span>
                 {/* collapsed: vertical title (desktop) */}
                 <span className={cn('absolute bottom-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap font-display text-2xl font-[620] tracking-[-0.03em] transition-opacity duration-300 [writing-mode:vertical-rl] lg:block', on ? 'opacity-0' : 'rotate-180 opacity-100')}>{t}</span>
-                <span className={cn('absolute left-16 top-[1.35rem] font-display text-2xl font-[620] tracking-[-0.03em] transition-opacity duration-300 lg:hidden', on && 'opacity-0')}>{t}</span>
+                {/* phones: the title stops short of the + button and wraps to two lines rather than running under it */}
+                <span className={cn('absolute left-16 right-[4.25rem] top-1/2 -translate-y-1/2 font-display text-xl font-[620] leading-[1.1] tracking-[-0.03em] transition-opacity duration-300 sm:text-2xl lg:hidden', on && 'opacity-0')}>{t}</span>
                 {/* open */}
                 <span className={cn('absolute inset-x-6 bottom-6 block transition-[opacity,transform] duration-700 ease-expo sm:inset-x-10 sm:bottom-10', on ? 'translate-y-0 opacity-100 delay-200' : 'translate-y-8 opacity-0')}>
                   <span className="block font-display text-[clamp(2.25rem,4.4vw,4.75rem)] font-[680] leading-[0.92] tracking-[-0.05em] lg:min-w-[30rem]">{t}</span>

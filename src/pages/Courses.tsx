@@ -111,45 +111,71 @@ export default function Courses() {
   }
   const cycleLevel = () => setLevel((l) => (['Any', ...levels] as const)[((['Any', ...levels] as string[]).indexOf(l) + 1) % 4] as Level | 'Any')
 
+  const pills = (pill: string) => (
+    <div className="scrollbar-none flex min-w-0 gap-1 overflow-x-auto">
+      {(['All', ...categories] as const).map((c) => (
+        <button key={c} onClick={() => setCat(c)} className="relative shrink-0 rounded-full px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em]" aria-pressed={cat === c}>
+          {cat === c && <motion.span layoutId={pill} className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+          <span className={cn('relative transition-colors', cat === c ? 'text-paper' : 'text-fg/70 hover:text-fg')}>{c}</span>
+        </button>
+      ))}
+    </div>
+  )
+  const levelButton = (
+    <button onClick={cycleLevel} className="shrink-0 rounded-full border border-fg/15 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-fg" title="Cycle level">
+      Level: <span className="text-electric">{level}</span>
+    </button>
+  )
+  const search = (className?: string) => (
+    <label className={cn('flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-fg/[0.06] px-4', className)}>
+      <Search className="size-4 shrink-0 text-muted" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search React, SQL, Figma…" className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted" aria-label="Search programs" />
+      {q && (
+        <button onClick={() => setQ('')} aria-label="Clear search">
+          <X className="size-4" />
+        </button>
+      )}
+    </label>
+  )
+  const viewToggle = (pill: string) => (
+    <div className="flex shrink-0 gap-1 rounded-full bg-fg/[0.06] p-1">
+      {views.map(({ id, label, Icon }) => (
+        <button key={id} onClick={() => setView(id)} className="relative flex h-9 items-center gap-2 rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.14em]" aria-pressed={view === id} aria-label={`${label} view`}>
+          {view === id && <motion.span layoutId={pill} className="absolute inset-0 rounded-full bg-electric" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+          <Icon className={cn('relative size-4', view === id && 'text-white')} />
+          <span className={cn('relative hidden xl:inline', view === id && 'text-white')}>{label}</span>
+        </button>
+      ))}
+    </div>
+  )
+
   return (
     <LayoutGroup>
       <Hero onPick={jump} onOpen={openCourse} />
 
       <section id="catalogue" data-theme="paper" className="relative bg-bg pb-32 pt-10">
-        {/* sticky control bar */}
-        <div className="sticky top-3 z-30 sm:top-20">
+        {/* phones: only the category row stays pinned (under the menu bar); level, search and view scroll with the page */}
+        <div className="top-under-nav sticky z-30 lg:hidden">
           <div className="container-x">
-            <div className="flex flex-wrap items-center gap-2 rounded-[28px] border border-fg/10 bg-paper/85 p-2 shadow-lift backdrop-blur-xl lg:flex-nowrap lg:rounded-full">
-              <div className="scrollbar-none -mx-0.5 flex min-w-0 basis-full gap-1 overflow-x-auto px-0.5 lg:basis-auto lg:flex-1">
-                {(['All', ...categories] as const).map((c) => (
-                  <button key={c} onClick={() => setCat(c)} className="relative shrink-0 rounded-full px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em]" aria-pressed={cat === c}>
-                    {cat === c && <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-                    <span className={cn('relative transition-colors', cat === c ? 'text-paper' : 'text-fg/70 hover:text-fg')}>{c}</span>
-                  </button>
-                ))}
-              </div>
-              <button onClick={cycleLevel} className="shrink-0 rounded-full border border-fg/15 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-fg" title="Cycle level">
-                <span className="hidden sm:inline">Level: </span>
-                <span className="text-electric">{level}</span>
-              </button>
-              <label className="flex h-10 min-w-[120px] flex-1 items-center gap-2 rounded-full bg-fg/[0.06] px-4 lg:max-w-[260px]">
-                <Search className="size-4 text-muted" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search React, SQL, Figma…" className="w-full bg-transparent text-sm outline-none placeholder:text-muted" aria-label="Search programs" />
-                {q && (
-                  <button onClick={() => setQ('')} aria-label="Clear search">
-                    <X className="size-4" />
-                  </button>
-                )}
-              </label>
-              <div className="flex shrink-0 gap-1 rounded-full bg-fg/[0.06] p-1">
-                {views.map(({ id, label, Icon }) => (
-                  <button key={id} onClick={() => setView(id)} className="relative flex h-9 items-center gap-2 rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.14em]" aria-pressed={view === id} aria-label={`${label} view`}>
-                    {view === id && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-electric" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-                    <Icon className={cn('relative size-4', view === id && 'text-white')} />
-                    <span className={cn('relative hidden sm:inline', view === id && 'text-white')}>{label}</span>
-                  </button>
-                ))}
-              </div>
+            <div className="rounded-full border border-fg/10 bg-paper/90 p-1.5 shadow-lift backdrop-blur-xl">{pills('cat-pill-m')}</div>
+          </div>
+        </div>
+        <div className="container-x mt-3 flex flex-col gap-2 lg:hidden">
+          {search()}
+          <div className="flex items-center justify-between gap-2">
+            {levelButton}
+            {viewToggle('view-pill-m')}
+          </div>
+        </div>
+
+        {/* desktop: one pinned row */}
+        <div className="top-under-nav sticky z-30 hidden lg:block">
+          <div className="container-x">
+            <div className="flex items-center gap-2 rounded-full border border-fg/10 bg-paper/85 p-2 shadow-lift backdrop-blur-xl">
+              <div className="min-w-0 flex-1">{pills('cat-pill')}</div>
+              {levelButton}
+              {search('max-w-[260px]')}
+              {viewToggle('view-pill')}
             </div>
           </div>
         </div>

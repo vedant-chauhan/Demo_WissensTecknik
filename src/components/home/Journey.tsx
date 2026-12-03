@@ -104,25 +104,25 @@ function PractiseUI() {
     ['export', ' function ', 'useDebounce', '(v, ms) {'],
     ['  const ', '[d, setD]', ' = useState(v)', ''],
     ['  useEffect', '(() => {', '', ''],
-    ['    const ', 't', ' = setTimeout(() => setD(v), ms)', ''],
+    ['    const ', 't', ' = setTimeout(setD, ms, v)', ''],
     ['    return ', '() => clearTimeout(t)', '', ''],
     ['  }, ', '[v, ms]', ')', ''],
     ['  return ', 'd', '', ''],
     ['}', '', '', ''],
   ]
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-3xl border border-line bg-[#0F0F14] font-mono text-[12.5px]">
+    <div className="w-full max-w-md overflow-hidden rounded-3xl border border-line bg-[#0F0F14] font-mono text-[11px] sm:text-[12.5px]">
       <div className="flex items-center gap-1.5 border-b border-line px-4 py-3">
         {['#FF5B37', '#FFB547', '#2EE6A6'].map((c) => (
           <span key={c} className="size-2.5 rounded-full" style={{ background: c }} />
         ))}
         <span className="ml-3 text-[11px] text-muted">hooks/useDebounce.ts</span>
       </div>
-      <div className="space-y-1 p-5">
+      <div className="space-y-1 p-4 sm:p-5">
         {lines.map((l, j) => (
-          <div key={j} className="flex gap-4">
+          <div key={j} className="flex gap-3 sm:gap-4">
             <span className="w-4 text-right text-fg/25">{j + 1}</span>
-            <span className="overflow-hidden whitespace-pre" style={{ animation: `type-line 6s steps(28) ${j * 0.45}s infinite` }}>
+            <span className="overflow-hidden whitespace-pre">
               <span className="text-lilac">{l[0]}</span>
               <span className="text-mint">{l[1]}</span>
               <span className="text-fg/85">{l[2]}</span>

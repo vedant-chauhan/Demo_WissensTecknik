@@ -70,9 +70,16 @@ function Hero() {
 
         <div className="mt-14 grid items-end gap-8 border-t border-line pt-8 md:grid-cols-[1fr_auto]">
           <div className="flex items-center gap-5">
-            <MeshArt seed={s.id} hue={s.hue} className="flex size-20 shrink-0 items-center justify-center rounded-full">
-              <Monogram name={s.name} className="relative text-3xl" />
-            </MeshArt>
+            {/* the avatar changes with the name roll, never ahead of it */}
+            <div className="relative size-20 shrink-0">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={s.id} className="absolute inset-0" initial={{ scale: 0.4, opacity: 0, rotate: -20 }} animate={{ scale: 1, opacity: 1, rotate: 0, transition: { duration: 0.45, ease } }} exit={{ scale: 0.4, opacity: 0, rotate: 20, transition: { duration: 0.35, ease } }}>
+                  <MeshArt seed={s.id} hue={s.hue} className="flex size-full items-center justify-center rounded-full">
+                    <Monogram name={s.name} className="relative text-3xl" />
+                  </MeshArt>
+                </motion.div>
+              </AnimatePresence>
+            </div>
             <div className="min-w-0">
               <Slot text={s.name} className="font-display text-3xl font-[640] tracking-[-0.04em]" />
               <Slot text={`${s.program} · ${s.months} months · ${s.after.org}`} className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted" />
@@ -295,9 +302,9 @@ function StoryDrawer({ story, onClose }: { story: Story | null; onClose: () => v
     <Drawer open={!!s} onClose={onClose} title={s?.name ?? ''} subtitle={s ? `${s.program} · ${s.track}` : ''} width="max-w-2xl">
       {s && (
         <div>
-          <MeshArt seed={s.id} hue={s.hue} className="relative flex aspect-[16/9] items-end justify-between rounded-[24px] p-6">
-            <Monogram name={s.name} className="relative text-8xl leading-none" />
-            <span className="relative font-display text-6xl font-[700] leading-none tracking-[-0.05em] text-white">{hikeLabel(s)}</span>
+          <MeshArt seed={s.id} hue={s.hue} className="relative flex aspect-[16/9] items-end justify-between gap-4 rounded-[24px] p-6">
+            <Monogram name={s.name} className="relative text-7xl leading-none sm:text-8xl" />
+            <span className="relative font-display text-5xl font-[700] leading-none tracking-[-0.05em] text-white sm:text-6xl">{hikeLabel(s)}</span>
           </MeshArt>
           <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
             <div className="rounded-2xl border border-line p-4">
@@ -463,7 +470,7 @@ function YourCard() {
   const display = name.trim() || 'Your Name'
   return (
     <section data-theme="mint" className="relative overflow-hidden bg-bg py-24 sm:py-32">
-      <div className="container-x grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="container-x grid grid-cols-1 items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
           <SplitReveal as="h2" text="This card has / your *name* on it." className="font-display text-huge font-[650]" />
           <p className="mt-6 max-w-md text-lg text-fg/75">Type it in. Every story above started exactly like this — with a name and a decision.</p>
@@ -481,7 +488,7 @@ function YourCard() {
             </button>
           </form>
         </div>
-        <div className="mx-auto w-full max-w-sm [perspective:1200px]">
+        <div className="mx-auto w-[88%] max-w-sm [perspective:1200px] sm:w-full">
           <motion.div
             className="overflow-hidden rounded-[28px] bg-paper text-ink shadow-lift"
             initial={{ rotateY: -18, rotateZ: 3 }}
@@ -490,7 +497,7 @@ function YourCard() {
           >
             <MeshArt seed={display} hue={['#3D5BFF', '#B9A6FF']} className="relative aspect-[5/4]">
               <Monogram name={display} className="absolute -right-[0.04em] -top-[0.16em] text-[8.5rem] leading-none opacity-60" />
-              <span className="absolute bottom-[4.6rem] left-5 rounded-full bg-black/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white backdrop-blur">Future alum</span>
+              <span className="absolute bottom-[5.25rem] left-5 rounded-full bg-black/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white backdrop-blur">Future alum</span>
               <span className="absolute bottom-4 left-5 font-display text-6xl font-[650] leading-none tracking-[-0.05em] text-white">+???%</span>
             </MeshArt>
             <div className="p-6">

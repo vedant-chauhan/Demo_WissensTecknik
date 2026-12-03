@@ -17,7 +17,7 @@ export function CourseHoverList({ courses, onOpen, startIndex = 1 }: { courses: 
               <span className="absolute inset-0 origin-bottom scale-y-0 bg-ink transition-transform duration-700 ease-expo group-hover:scale-y-100" />
               <span className="relative w-10 shrink-0 font-mono text-xs text-muted transition-colors duration-500 group-hover:text-paper/60 sm:w-16">{String(i + startIndex).padStart(2, '0')}</span>
               <CourseCover course={c} showGlyph={false} className="relative mr-4 size-14 shrink-0 rounded-xl lg:hidden" />
-              <span className="relative min-w-0 flex-1 truncate font-display text-[clamp(1.75rem,4.4vw,4.4rem)] font-[620] leading-[1.05] tracking-[-0.045em] transition-[transform,color] duration-700 ease-expo group-hover:translate-x-4 group-hover:text-paper">
+              <span className="relative min-w-0 flex-1 line-clamp-2 font-display text-[clamp(1.5rem,4.4vw,4.4rem)] font-[620] leading-[1.05] tracking-[-0.045em] transition-[transform,color] duration-700 ease-expo group-hover:translate-x-4 group-hover:text-paper">
                 {c.title}
               </span>
               <span className="relative hidden w-48 shrink-0 font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-colors duration-500 group-hover:text-paper/70 md:block">

@@ -110,11 +110,18 @@ the page name and call the same hook after `ENTER_DELAY`.
 | Page | Signature interactions |
 |---|---|
 | **Home** | Liquid-field hero with kinetic type (Learn. → Build. → Get hired.) whose letters thin out around the cursor; click for the next word (stacked layout, so the word never collides with the copy on short screens); crossing velocity ribbons; read-along manifesto + odometers; pinned horizontal six-step journey with mini UIs; hover-flood course index; physics tool pile; draggable stories rail. |
-| **Courses** | Category quick-jump + velocity tape of programs; sticky filter bar (category pill, level, search, Grid / List / Orbit views); tilt cards; 3D orbit carousel with inertia; full-screen program takeover synced to `?course=slug` with a shared-cover morph, curriculum accordion, cohort picker and "Reserve my seat" confetti. |
+| **Courses** | Category quick-jump + velocity tape of programs; sticky filter bar (category pill, level, search, Grid / List / Orbit views; on phones only the category row stays pinned); tilt cards; 3D orbit carousel with inertia; full-screen program takeover synced to `?course=slug` with a shared-cover morph, curriculum accordion, cohort picker and "Reserve my seat" confetti. |
 | **Why us** | "Not another ~~course.~~ a career engine." strike-and-replace hero; flashlight list of refusals; five sticky promise cards that stack and recede; draggable Us-vs-Them slider that wipes left to right as it scrolls in. |
 | **Stories** | Slot-machine hero (from *role* → to *role*); sortable before/after salary chart; track-filtered story cards opening a timeline drawer; three-column wall of love; a story card that renders your typed name. |
 | **About** | Window that opens to full-bleed on scroll (pinned); read-along origin story; timeline whose line draws as you scroll and lights each year; hover-to-open value panels; mentor grid with bio reveal + drawer. |
 | **Contact** | Throwable SAY HELLO letters; copy-email pill; mad-libs booking form (inline fields, day/time chips, validation shake) that ends in confetti + a downloadable `.ics` (slot times are IST); hover-flood channel rows; FAQ (`/contact#faq`). Accepts `?course=`, `?name=`, `?topic=mentor`. |
+
+**Menu bar and sticky bars.** At the top of a page the menu bar is transparent white type in
+`mix-blend-difference`. It hides on scroll-down and comes back on scroll-up; once the page has
+moved it comes back as a dark frosted bar with plain white type, so it never sits as see-through
+text on top of page text. `Navbar` mirrors its state on `<html>` (`data-nav`, `data-scrolled`),
+and any sticky bar uses `.top-under-nav` to sit just under it while it shows and slide up when it
+hides. Phones are checked at 360 and 412 px for overlapping or cut-off text.
 
 ---
 

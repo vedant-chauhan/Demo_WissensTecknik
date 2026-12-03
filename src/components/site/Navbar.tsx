@@ -35,28 +35,46 @@ export function Navbar() {
   const [open, setOpen] = useState(false)
   const blend = useRef<HTMLDivElement>(null)
   const cta = useRef<HTMLDivElement>(null)
+  const glass = useRef<HTMLDivElement>(null)
   useLockBodyScroll(open)
   useEscape(() => setOpen(false), open)
   useEffect(() => setOpen(false), [pathname])
 
   useEffect(() => {
     let hidden = false
+    let scrolled = false
+    const root = document.documentElement
+    root.dataset.nav = 'shown'
     const st = ScrollTrigger.create({
       start: 0,
       end: 'max',
       onUpdate: (s) => {
+        // once the page has moved, the bar comes back as dark frosted glass with plain white text,
+        // so it never sits as see-through type on top of page text
+        const past = s.scroll() > 40
+        if (past !== scrolled) {
+          scrolled = past
+          root.toggleAttribute('data-scrolled', past)
+          gsap.to(glass.current, { opacity: past ? 1 : 0, duration: 0.25, overwrite: 'auto' })
+        }
         const hide = s.direction === 1 && s.scroll() > 160
         if (hide === hidden) return
         hidden = hide
-        gsap.to([blend.current, cta.current], { yPercent: hide ? -140 : 0, duration: 0.6, ease: 'expo.out', overwrite: true })
+        root.dataset.nav = hide ? 'hidden' : 'shown'
+        gsap.to([blend.current, cta.current, glass.current], { yPercent: hide ? -140 : 0, duration: 0.6, ease: 'expo.out', overwrite: 'auto' })
       },
     })
-    return () => st.kill()
+    return () => {
+      st.kill()
+      delete root.dataset.nav
+      root.removeAttribute('data-scrolled')
+    }
   }, [])
 
   return (
     <>
-      <div ref={blend} className="pointer-events-none fixed inset-x-0 top-0 z-[80] text-white mix-blend-difference">
+      <div ref={glass} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[79] h-20 border-b border-white/10 bg-ink/75 opacity-0 backdrop-blur-xl backdrop-saturate-150 sm:h-24" />
+      <div ref={blend} className="nav-blend pointer-events-none fixed inset-x-0 top-0 z-[80] text-white mix-blend-difference">
         <div className="container-x flex h-20 items-center justify-between sm:h-24">
           <Link to="/" aria-label="WissensTecknik — home" className="pointer-events-auto">
             <Wordmark />

@@ -43,6 +43,7 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
   const [openModule, setOpenModule] = useState(0)
   const [cohort, setCohort] = useState(0)
   const [reserved, setReserved] = useState<Record<string, boolean>>({})
+  const [pastCover, setPastCover] = useState(false)
   const mentor = getMentor(course.mentorId)
   const dates = cohortDates(course)
   const idx = courses.findIndex((c) => c.slug === course.slug)
@@ -78,7 +79,7 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
   return createPortal(
     <motion.div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={course.title}>
       <motion.div className="absolute inset-0 bg-paper" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.5 } }} exit={{ opacity: 0, transition: { duration: 0.5, delay: 0.25 } }} />
-      <div ref={scroller} data-lenis-prevent data-theme="paper" className="absolute inset-0 overflow-y-auto overscroll-contain text-fg">
+      <div ref={scroller} data-lenis-prevent data-theme="paper" className="absolute inset-0 overflow-y-auto overscroll-contain text-fg" onScroll={(e) => setPastCover(e.currentTarget.scrollTop > window.innerHeight * 0.45)}>
         {/* cover header */}
         <div className="relative h-[64svh] min-h-[440px] p-2.5 sm:p-4">
           <motion.div layoutId={`cover-${course.slug}`} className="relative h-full overflow-hidden rounded-[32px]" transition={{ duration: 0.85, ease }}>
@@ -92,7 +93,8 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
             animate={{ opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.45, ease: [0.16, 1, 0.3, 1] } }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
           >
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/80">
+            {/* right padding keeps the label clear of the fixed Close button */}
+            <p className="pr-28 font-mono text-[11px] uppercase tracking-[0.18em] text-white/80">
               Program {String(idx + 1).padStart(2, '0')} / {courses.length} — {course.category} · {course.level}
             </p>
             <div>
@@ -126,7 +128,7 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
                 <ol className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
                   {course.outcomes.map((o, i) => (
                     <li key={o} className="flex gap-5">
-                      <span className="font-display text-4xl font-[700] leading-none tracking-[-0.05em] text-electric">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="w-[1.35em] shrink-0 font-display text-4xl font-[700] leading-none tracking-[-0.05em] text-electric tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                       <span className="pt-1 text-[17px] leading-snug">{o}</span>
                     </li>
                   ))}
@@ -298,6 +300,11 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
         </motion.div>
       </div>
 
+      {/* below desktop, once the cover has scrolled away, a frosted bar sits behind Close so text
+          scrolls under the bar instead of colliding with the floating button */}
+      <div aria-hidden className={cn('pointer-events-none fixed inset-x-0 top-0 z-[5] flex h-[88px] items-center border-b border-fg/10 bg-paper/85 px-5 backdrop-blur-xl transition-opacity duration-300 sm:h-[112px] sm:px-8 lg:hidden', pastCover ? 'opacity-100' : 'opacity-0')}>
+        <p className="max-w-[calc(100%-8.5rem)] truncate font-display text-lg font-[640] tracking-[-0.03em] text-ink">{course.short}</p>
+      </div>
       <AnimatePresence>
         <motion.button
           ref={closeBtn}

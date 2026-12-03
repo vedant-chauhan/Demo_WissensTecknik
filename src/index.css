@@ -6,6 +6,8 @@
    RGB channels so Tailwind alpha modifiers work (bg-fg/10).
    Any subtree can re-scope the palette with data-theme. */
 @layer base {
+  :root { --nav-h: 5rem; }
+  @media (min-width: 640px) { :root { --nav-h: 6rem; } }
   :root,
   [data-theme='paper'] {
     color-scheme: light;
@@ -178,6 +180,12 @@
     mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
   }
 
+  /* Sticky bars sit just under the menu bar while it shows, and slide up when it ducks away
+     on scroll-down (Navbar sets html[data-nav]). Keeps them from ever sitting under the logo. */
+  .top-under-nav { top: calc(var(--nav-h, 5rem) + 0.25rem); transition: top 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
+  :root[data-nav='hidden'] .top-under-nav { top: 0.75rem; }
+  /* the blend trick only at the top of the page; once scrolled, the bar has its own dark glass */
+  :root[data-scrolled] .nav-blend { mix-blend-mode: normal; }
   .scrollbar-none { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }
 

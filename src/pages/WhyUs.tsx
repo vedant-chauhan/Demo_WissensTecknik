@@ -79,9 +79,11 @@ function Refusals() {
           {refuse.map((r, i) => (
             <li key={r} className="flex items-baseline gap-6 py-5 sm:py-7">
               <span className="font-mono text-xs text-flare">0{i + 1}</span>
-              <span className="relative font-display text-[clamp(2rem,5.6vw,5.75rem)] font-[650] leading-[0.95] tracking-[-0.045em]">
+              {/* below desktop the titles wrap, so the strike is a real per-line line-through;
+                  on desktop they fit one line and get the tilted hand-drawn bar */}
+              <span className="relative font-display text-[clamp(2rem,5.6vw,5.75rem)] font-[650] leading-[0.95] tracking-[-0.045em] decoration-flare decoration-[0.08em] [text-decoration-skip-ink:none] max-lg:line-through">
                 {r}
-                <span className="absolute left-0 right-0 top-[55%] h-[0.08em] -rotate-1 rounded-full bg-flare" />
+                <span className="absolute left-0 right-0 top-[55%] hidden h-[0.08em] -rotate-1 rounded-full bg-flare lg:block" />
               </span>
             </li>
           ))}
@@ -169,7 +171,7 @@ const them = ['Pre-recorded video library', '1 mentor : 300+ learners', 'Multipl
 const us = ['Live cohorts, 40+ hrs a month', '1 mentor : 12 learners', '12 reviewed portfolio projects', 'Verifiable project certificate', 'Referrals to 85+ partners', 'Career coach for 12 months']
 
 // where the wipe settles: phones need nearly the full width to show the WissensTecknik lines whole
-const compareEnd = () => (typeof window !== 'undefined' && window.innerWidth < 640 ? 94 : 86)
+const compareEnd = () => (typeof window !== 'undefined' && window.innerWidth < 640 ? 92 : 86)
 
 function Compare() {
   const box = useRef<HTMLDivElement>(null)
