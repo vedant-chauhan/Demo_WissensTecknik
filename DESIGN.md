@@ -18,10 +18,11 @@ other static file host or sub-path.
 
 **Link previews.** Chat apps and social sites read `<meta>` tags without running JavaScript,
 so the build (`scripts/seo.mjs`, a Vite plugin) adds Open Graph / Twitter tags to
-`index.html` and writes `dist/courses/<slug>.html` for every program with its own title,
-description, preview image and schema.org `Course` data. Vercel serves those at
-`/courses/<slug>` (`cleanUrls`), Netlify does the same by default; an unknown slug falls
-through to the app's 404. The 1200×630 images in `public/og` are rendered from the site's
+`index.html` and writes `dist/courses/<slug>/index.html` for every program with its own
+title, description, preview image and schema.org `Course` data. Any static host serves those
+at `/courses/<slug>` as directory indexes, so `vercel.json` needs only the catch-all rewrite
+(don't turn on `cleanUrls`: it stops that rewrite from serving the app, so every other deep
+link 404s). An unknown slug falls through to the app's 404. The 1200×630 images in `public/og` are rendered from the site's
 fonts by `node scripts/og-images.mjs` (re-run it after changing titles, prices or stats).
 Set `SITE_URL` if the site moves off `wissenstecknik.vercel.app`.
 

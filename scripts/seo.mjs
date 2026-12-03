@@ -107,10 +107,12 @@ export function seoPages({ root, alias, enabled = true }) {
       const html = await readFile(path.join(outDir, 'index.html'), 'utf8')
       const courses = await loadCourses(root, alias)
       for (const c of courses) {
-        // courses/<slug>.html: served at /courses/<slug> (Vercel cleanUrls, Netlify pretty URLs);
-        // an unknown slug finds no file and falls through to the app, which shows its 404
-        await mkdir(path.join(outDir, 'courses'), { recursive: true })
-        await writeFile(path.join(outDir, 'courses', `${c.slug}.html`), html.replace(/<!-- seo:start -->[\s\S]*?<!-- seo:end -->/, metaBlock(courseMeta(c))))
+        // courses/<slug>/index.html: any static host serves it at /courses/<slug> as a directory
+        // index, with no clean-URL setting (Vercel's cleanUrls broke the app's catch-all rewrite).
+        // An unknown slug finds no file and falls through to the app, which shows its 404
+        const dir = path.join(outDir, 'courses', c.slug)
+        await mkdir(dir, { recursive: true })
+        await writeFile(path.join(dir, 'index.html'), html.replace(/<!-- seo:start -->[\s\S]*?<!-- seo:end -->/, metaBlock(courseMeta(c))))
       }
       console.log(`seo-pages: wrote ${courses.length} program pages`)
     },
