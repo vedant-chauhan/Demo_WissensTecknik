@@ -253,7 +253,7 @@ function MentorDrawer({ mentor, onClose }: { mentor: Mentor | null; onClose: () 
                   iconRight={<ArrowUpRight className="size-4" />}
                   onClick={() => {
                     onClose()
-                    navigate(`/courses?course=${c.slug}`)
+                    navigate(`/courses/${c.slug}`)
                   }}
                 >
                   Learn {c.short} with {m.name.split(' ').slice(-2, -1)[0] ?? m.name}

@@ -12,6 +12,7 @@ import { Fig, SectionHead } from '@/components/site/Section'
 import { MeshArt } from '@/components/site/Art'
 import { Button } from '@/components/ui/Button'
 import { CircleCTA } from '@/components/fx/Magnetic'
+import { useLead } from '@/store/lead'
 
 /* ───────── Hero: the page corrects itself ───────── */
 function Hero() {
@@ -272,14 +273,15 @@ function Compare() {
 
 /* ───────── CTA band ───────── */
 function TryIt() {
+  const lead = useLead()
   return (
     <section data-theme="mint" className="relative overflow-hidden bg-bg py-24 sm:py-32">
       <div className="container-x flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
         <SplitReveal as="h2" text="Still comparing? / Sit in on a *live* class." className="font-display text-huge font-[650]" />
         <div className="flex flex-col items-start gap-4">
           <p className="max-w-xs text-fg/75">Free, 90 minutes, no card. Watch a real cohort work through a real problem.</p>
-          <Button to="/contact" variant="primary" size="lg" iconRight={<ArrowUpRight className="size-4" />}>
-            Reserve a seat
+          <Button variant="primary" size="lg" onClick={() => lead({ intent: 'demo' })} iconRight={<ArrowUpRight className="size-4" />}>
+            Book a free demo class
           </Button>
         </div>
       </div>

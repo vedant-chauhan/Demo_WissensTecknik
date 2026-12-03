@@ -3,11 +3,13 @@ import { ArrowUpRight, CalendarPlus, Check, ChevronDown, Copy, Plus } from 'luci
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { courses } from '@/data/courses'
+import { EMAIL, HOURS, PHONE, PHONE_HREF, WHATSAPP, whatsappLink } from '@/data/contact'
 import { faqs } from '@/data/site'
 import { celebrateFrom } from '@/lib/confetti'
 import { addDays, fmtDate, fmtWeekday } from '@/lib/dates'
 import { useMediaQuery } from '@/lib/hooks'
 import { useOnReveal } from '@/lib/intro'
+import { formatPhone, normalisePhone, savedContact, submitLead } from '@/lib/leads'
 import { usePageTitle } from '@/lib/usePageTitle'
 import { cn } from '@/lib/utils'
 import { PhysicsPlayground, type PhysicsItem } from '@/components/fx/Physics'
@@ -17,8 +19,6 @@ import { SectionHead } from '@/components/site/Section'
 import { AccordionItem } from '@/components/ui/Accordion'
 import { Button } from '@/components/ui/Button'
 
-const EMAIL = 'hello@wissenstecknik.in'
-const PHONE = '+91 80 4718 2200'
 
 /* ───────── Hero: the greeting is a pile of letters you can throw ───────── */
 const letterTones = ['bg-electric text-white', 'bg-mint text-ink', 'bg-paper text-ink', 'bg-lilac text-ink', 'bg-sun text-ink', 'bg-flare text-white', 'bg-electric text-white', 'bg-mint text-ink']
@@ -71,7 +71,7 @@ function Hero() {
       <div className="pointer-events-none container-x relative flex h-full flex-col pt-32 sm:pt-40">
         <div className="flex items-start justify-between gap-6">
           <p className="label">(Contact) — humans, not bots</p>
-          <p className="label hidden text-right sm:block">Mon–Sat · 9am–9pm IST</p>
+          <p className="label hidden text-right sm:block">{HOURS}</p>
         </div>
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-start">
           <div>
@@ -88,7 +88,7 @@ function Hero() {
               <span className="font-display text-xl font-[560] tracking-[-0.02em]">{EMAIL}</span>
               <span className={cn('flex size-10 items-center justify-center rounded-full transition-colors', copied ? 'bg-mint text-ink' : 'bg-fg/10 group-hover:bg-mint group-hover:text-ink')}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}</span>
             </button>
-            <a href={`tel:${PHONE.replace(/\s/g, '')}`} className="font-mono text-xs uppercase tracking-[0.16em] text-fg/60 transition-colors hover:text-fg">
+            <a href={PHONE_HREF} className="font-mono text-xs uppercase tracking-[0.16em] text-fg/60 transition-colors hover:text-fg">
               or call {PHONE}
             </a>
           </div>
@@ -211,11 +211,12 @@ function Form() {
     return out
   }, [])
 
-  const [name, setName] = useState(params.get('name') ?? '')
+  const saved = useMemo(() => savedContact(), [])
+  const [name, setName] = useState(params.get('name') ?? saved.name)
   const [program, setProgram] = useState(presetCourse && courses.some((c) => c.slug === presetCourse) ? presetCourse : topic === 'mentor' ? 'mentor' : 'unsure')
   const [status, setStatus] = useState('working')
   const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState(saved.phone)
   const [day, setDay] = useState(0)
   const [time, setTime] = useState(3)
   const [errors, setErrors] = useState<Record<string, boolean>>({})
@@ -233,14 +234,17 @@ function Form() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    // counsellors call, so the mobile number is the one thing we must have; email is a bonus
+    const digits = normalisePhone(phone)
     const errs = {
       name: name.trim().length < 2,
-      email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()),
-      phone: phone.trim() !== '' && phone.replace(/\D/g, '').length < 10,
+      phone: !digits,
+      email: email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()),
     }
     setErrors(errs)
     setShake((s) => s + 1)
-    if (Object.values(errs).some(Boolean)) return
+    if (Object.values(errs).some(Boolean) || !digits) return
+    void submitLead({ intent: 'callback', name: name.trim(), phone: digits, course: courses.some((c) => c.slug === program) ? program : undefined, when: when().toISOString(), page: '/contact', at: new Date().toISOString() })
     celebrateFrom(submit.current)
     setDone(true)
   }
@@ -255,7 +259,7 @@ function Form() {
           {!done ? (
             <motion.form key="form" onSubmit={onSubmit} noValidate exit={{ opacity: 0, y: -40, transition: { duration: 0.4 } }} className="mt-10">
               <p className="font-display text-[clamp(1.6rem,4.1vw,4.1rem)] font-[560] leading-[1.32] tracking-[-0.04em]">
-                Hi, I’m <Blank value={name} onChange={setName} placeholder="your name" label="Your name" error={errors.name} shake={shake} after="," /> and I’d like to talk about <Choice value={program} onChange={setProgram} options={programOptions} label="Topic" after="." /> Right now I’m a <Choice value={status} onChange={setStatus} options={statuses} label="Current status" after="." /> Email me at <Blank value={email} onChange={setEmail} placeholder="you@email.com" type="email" inputMode="email" label="Email" error={errors.email} shake={shake} /> or call <Blank value={phone} onChange={setPhone} placeholder="phone (optional)" type="tel" inputMode="tel" label="Phone, optional" error={errors.phone} shake={shake} after="." />
+                Hi, I’m <Blank value={name} onChange={setName} placeholder="your name" label="Your name" error={errors.name} shake={shake} after="," /> and I’d like to talk about <Choice value={program} onChange={setProgram} options={programOptions} label="Topic" after="." /> Right now I’m a <Choice value={status} onChange={setStatus} options={statuses} label="Current status" after="." /> Call me on <Blank value={phone} onChange={setPhone} placeholder="your mobile" type="tel" inputMode="tel" label="Mobile number" error={errors.phone} shake={shake} /> or email <Blank value={email} onChange={setEmail} placeholder="email (optional)" type="email" inputMode="email" label="Email, optional" error={errors.email} shake={shake} after="." />
               </p>
 
               <div className="mt-12 grid gap-8 border-t border-fg/15 pt-8 lg:grid-cols-[auto_1fr] lg:gap-14">
@@ -286,8 +290,8 @@ function Form() {
                   {Object.values(errors).some(Boolean) && (
                     <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="font-serif text-xl italic text-flare" role="alert">
                       {errors.name ? 'We’d love to know your name. ' : ''}
-                      {errors.email ? 'That email doesn’t look right. ' : ''}
-                      {errors.phone ? 'Phone needs 10 digits — or leave it blank.' : ''}
+                      {errors.phone ? 'We need a 10-digit mobile number to call you. ' : ''}
+                      {errors.email ? 'That email doesn’t look right — or leave it blank.' : ''}
                     </motion.p>
                   )}
                 </AnimatePresence>
@@ -304,7 +308,7 @@ function Form() {
                 Booked, <span className="serif-i text-electric">{first}.</span>
               </p>
               <p className="mt-6 max-w-2xl text-xl leading-relaxed text-fg/75">
-                A counsellor will call you on <strong className="text-fg">{fmtWeekday(days[day], 'long')}, {fmtDate(days[day])}</strong> at <strong className="text-fg">{times[time]} IST</strong> about <strong className="text-fg">{programLabel}</strong>. We’ve sent the details to {email}.
+                A counsellor will call <strong className="whitespace-nowrap text-fg">{normalisePhone(phone) ? formatPhone(normalisePhone(phone)!) : phone}</strong> on <strong className="text-fg">{fmtWeekday(days[day], 'long')}, {fmtDate(days[day])}</strong> at <strong className="text-fg">{times[time]} IST</strong> about <strong className="text-fg">{programLabel}</strong>. {email.trim() ? `We’ve sent the details to ${email.trim()}.` : 'We’ll WhatsApp you a reminder an hour before.'}
               </p>
               <div className="mt-10 flex flex-wrap gap-3">
                 <Button variant="primary" size="lg" onClick={() => downloadIcs(when(), name.trim(), programLabel)} iconLeft={<CalendarPlus className="size-4" />}>
@@ -329,8 +333,8 @@ function Form() {
 function Channels() {
   const rows: [string, string, string, string, ReactNode?][] = [
     ['Email', EMAIL, `mailto:${EMAIL}`, 'bg-electric'],
-    ['WhatsApp', '+91 98450 00000', 'https://wa.me/919845000000', 'bg-mint'],
-    ['Call', PHONE, `tel:${PHONE.replace(/\s/g, '')}`, 'bg-sun'],
+    ['WhatsApp', WHATSAPP, whatsappLink(), 'bg-mint'],
+    ['Call', PHONE, PHONE_HREF, 'bg-sun'],
     ['Visit', '4th Block, Koramangala, Bengaluru', 'https://www.google.com/maps/search/?api=1&query=Koramangala+4th+Block+Bengaluru', 'bg-lilac'],
   ]
   return (

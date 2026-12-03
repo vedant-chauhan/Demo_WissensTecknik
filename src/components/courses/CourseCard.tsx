@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { emi, type Course } from '@/data/courses'
+import { cohortDates, emi, type Course } from '@/data/courses'
+import { fmtDate } from '@/lib/dates'
 import { finePointer, gsap, reducedMotion } from '@/lib/gsap'
 import { cn, formatINR } from '@/lib/utils'
 import { CourseCover } from '@/components/ui/CourseCover'
@@ -68,13 +69,25 @@ export function CourseCard({ course, index, onOpen, shared = true }: { course: C
             <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-700 ease-expo group-hover:bg-[length:100%_2px]">{course.title}</span>
           </h3>
           <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-muted">{course.tagline}</p>
-          <p className={cn('mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-fg/70')}>
+          <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-fg/70">
             <span>{course.months} months</span>
             <span>{course.hoursPerWeek} h/wk</span>
-            <span>
-              {formatINR(emi(course))}/mo
-            </span>
+            <span>{course.mode}</span>
           </p>
+          {/* the two things people decide on: what it costs a month, and when it starts */}
+          <div className="mt-4 flex items-end justify-between gap-4 border-t border-fg/15 pt-4">
+            <div className="min-w-0">
+              <p className="font-display text-[1.6rem] font-[660] leading-none tracking-[-0.04em]">
+                {formatINR(emi(course))}
+                <span className="text-base font-[500] text-muted">/mo</span>
+              </p>
+              <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">No-cost EMI · {formatINR(course.price)} total</p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className={cn('font-mono text-[10px] uppercase tracking-[0.14em]', course.seatsLeft <= 10 ? 'text-flare' : 'text-muted')}>{course.seatsLeft <= 10 ? `${course.seatsLeft} seats left` : 'Next cohort'}</p>
+              <p className="mt-1.5 font-display text-lg font-[620] leading-none tracking-[-0.03em]">{fmtDate(cohortDates(course)[0])}</p>
+            </div>
+          </div>
         </div>
       </div>
     </button>

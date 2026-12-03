@@ -7,6 +7,8 @@ import { useEscape, useLockBodyScroll } from '@/lib/hooks'
 import { cn } from '@/lib/utils'
 import { RollText } from '@/components/fx/Text'
 import { Button } from '@/components/ui/Button'
+import { EMAIL, PHONE } from '@/data/contact'
+import { useLead } from '@/store/lead'
 
 export const navLinks = [
   { to: '/courses', label: 'Courses' },
@@ -32,6 +34,7 @@ export function Wordmark({ className }: { className?: string }) {
  */
 export function Navbar() {
   const { pathname } = useLocation()
+  const lead = useLead()
   const [open, setOpen] = useState(false)
   const blend = useRef<HTMLDivElement>(null)
   const cta = useRef<HTMLDivElement>(null)
@@ -79,7 +82,7 @@ export function Navbar() {
           <Link to="/" aria-label="WissensTecknik — home" className="pointer-events-auto">
             <Wordmark />
           </Link>
-          <nav aria-label="Primary" className="pointer-events-auto hidden items-center gap-9 lg:flex lg:pr-[190px]">
+          <nav aria-label="Primary" className="pointer-events-auto hidden items-center gap-9 lg:flex lg:pr-[235px]">
             {navLinks.map((l, i) => (
               <NavLink key={l.to} to={l.to} className="group relative flex items-start gap-1 text-[15px] font-medium">
                 {({ isActive }) => (
@@ -109,8 +112,8 @@ export function Navbar() {
 
       <div ref={cta} className="pointer-events-none fixed right-0 top-0 z-[81] hidden lg:block">
         <div className="flex h-24 items-center pr-12">
-          <Button to="/contact" variant="electric" size="sm" className="pointer-events-auto" iconRight={<ArrowUpRight className="size-3.5" />}>
-            Book a demo
+          <Button variant="electric" size="sm" className="pointer-events-auto" onClick={() => lead({ intent: 'demo' })} iconRight={<ArrowUpRight className="size-3.5" />}>
+            Book a free demo
           </Button>
         </div>
       </div>
@@ -121,6 +124,7 @@ export function Navbar() {
 }
 
 function MenuOverlay({ onClose, pathname }: { onClose: () => void; pathname: string }) {
+  const lead = useLead()
   const all = [{ to: '/', label: 'Home' }, ...navLinks]
   return (
     <motion.div
@@ -154,10 +158,17 @@ function MenuOverlay({ onClose, pathname }: { onClose: () => void; pathname: str
       </nav>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.7 } }} className="container-x flex flex-wrap items-end justify-between gap-6 pb-8 pt-10 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
         <div className="space-y-1">
-          <p>hello@wissenstecknik.in</p>
-          <p>+91 80 4718 2200</p>
+          <p>{EMAIL}</p>
+          <p>{PHONE}</p>
         </div>
-        <Button to="/contact" variant="mint" size="sm" onClick={onClose}>
+        <Button
+          variant="mint"
+          size="sm"
+          onClick={() => {
+            onClose()
+            lead({ intent: 'demo' })
+          }}
+        >
           Book a free demo
         </Button>
       </motion.div>

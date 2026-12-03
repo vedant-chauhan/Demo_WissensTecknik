@@ -8,13 +8,31 @@ const words = ['Learn', 'Build', 'Get hired']
  * First-visit curtain: a 0→100 count (fonts + WebGL warm up behind it), the three verbs
  * of the brand flick past, then two layers (ink, electric) wipe upward and hand off to
  * the hero exactly as it starts its own choreography.
+ *
+ * It plays once per browser session and only on the home page: someone opening a shared
+ * program link, or coming back later in the same visit, goes straight to the content.
  */
+const SEEN = 'wt-intro-seen'
+let decided: boolean | undefined
+// decided once per page load (React's dev double-run of effects mustn't decide twice)
+const shouldPlay = () => (decided ??= decide())
+function decide() {
+  if (reducedMotion() || window.location.pathname !== '/' || window.location.search) return false
+  try {
+    if (sessionStorage.getItem(SEEN)) return false
+    sessionStorage.setItem(SEEN, '1')
+  } catch {
+    /* storage blocked: play it */
+  }
+  return true
+}
+
 export function Preloader() {
   const root = useRef<HTMLDivElement>(null)
   const [gone, setGone] = useState(false)
 
   useLayoutEffect(() => {
-    if (reducedMotion()) {
+    if (!shouldPlay()) {
       markIntroDone()
       setGone(true)
       return
@@ -31,12 +49,12 @@ export function Preloader() {
           setGone(true)
         },
       })
-      tl.from('[data-chrome]', { opacity: 0, y: 12, duration: 0.8, stagger: 0.06 })
+      tl.from('[data-chrome]', { opacity: 0, y: 12, duration: 0.6, stagger: 0.05 })
         .to(
           counter,
           {
             v: 100,
-            duration: 1.9,
+            duration: 1.2,
             ease: 'power3.inOut',
             onUpdate: () => {
               const v = Math.round(counter.v)
@@ -47,11 +65,11 @@ export function Preloader() {
           },
           0.1,
         )
-        .to('[data-bar]', { scaleX: 1, duration: 1.9, ease: 'power3.inOut' }, 0.1)
-        .to('[data-chrome], [data-num-wrap]', { yPercent: -120, opacity: 0, duration: 0.6, ease: 'expo.in', stagger: 0.03 })
+        .to('[data-bar]', { scaleX: 1, duration: 1.2, ease: 'power3.inOut' }, 0.1)
+        .to('[data-chrome], [data-num-wrap]', { yPercent: -120, opacity: 0, duration: 0.5, ease: 'expo.in', stagger: 0.03 })
         .add(() => markIntroDone(), '-=0.05')
-        .to('[data-layer="ink"]', { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.1, ease: 'expo.inOut' }, '<')
-        .to('[data-layer="electric"]', { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.1, ease: 'expo.inOut' }, '<0.12')
+        .to('[data-layer="ink"]', { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.9, ease: 'expo.inOut' }, '<')
+        .to('[data-layer="electric"]', { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.9, ease: 'expo.inOut' }, '<0.1')
     }, root)
     return () => {
       ctx.revert()

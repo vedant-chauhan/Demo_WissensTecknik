@@ -10,6 +10,7 @@ import '@fontsource-variable/jetbrains-mono'
 import './index.css'
 import App from './App'
 import { ToastProvider } from './store/toast'
+import { LeadProvider } from './store/lead'
 
 // Hash routing lets the static build run from any sub-path or file host (VITE_ROUTER=hash).
 const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter
@@ -19,7 +20,9 @@ createRoot(document.getElementById('root')!).render(
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <MotionConfig reducedMotion="user">
         <ToastProvider>
-          <App />
+          <LeadProvider>
+            <App />
+          </LeadProvider>
         </ToastProvider>
       </MotionConfig>
     </Router>

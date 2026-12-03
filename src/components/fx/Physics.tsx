@@ -65,8 +65,8 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
         Matter.Bodies.rectangle(W + t / 2, H / 2 - H, t, H * 4, { isStatic: true }),
       ]
       bodies = nodes.map((n, i) => {
-        const w = n.offsetWidth
-        const h = n.offsetHeight
+        const w = Math.max(n.offsetWidth, 4)
+        const h = Math.max(n.offsetHeight, 4)
         const fx = items[i]?.x
         const b = Matter.Bodies.rectangle(
           fx === undefined ? gsap.utils.random(w / 2 + 10, Math.max(w / 2 + 11, W - w / 2 - 10)) : gsap.utils.clamp(w / 2 + 2, W - w / 2 - 2, fx * W),
@@ -160,7 +160,8 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
 
     let rw = el.clientWidth
     const ro = new ResizeObserver(() => {
-      if (!started || reduce || Math.abs(el.clientWidth - rw) < 40) return
+      // a page on its way out reports zero size; rebuilding then gives matter-js degenerate bodies
+      if (!started || reduce || el.clientWidth === 0 || Math.abs(el.clientWidth - rw) < 40) return
       rw = el.clientWidth
       if (engine) Matter.Engine.clear(engine)
       build()

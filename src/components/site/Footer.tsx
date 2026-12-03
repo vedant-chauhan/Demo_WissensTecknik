@@ -1,9 +1,12 @@
-import { ArrowUp, ArrowUpRight } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, MessageCircle, Phone } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { EMAIL, PHONE, PHONE_HREF, WHATSAPP, whatsappLink } from '@/data/contact'
 import { featuredCourses } from '@/data/courses'
 import { getLenis, gsap, useGsap } from '@/lib/gsap'
+import { useLead } from '@/store/lead'
 import { useToast } from '@/store/toast'
+import { Button } from '@/components/ui/Button'
 import { ProximityText, RollText, SplitReveal } from '@/components/fx/Text'
 import { navLinks } from './Navbar'
 
@@ -26,6 +29,7 @@ function Clock() {
 export function Footer() {
   const ref = useRef<HTMLElement>(null)
   const toast = useToast()
+  const lead = useLead()
   const [email, setEmail] = useState('')
 
   useGsap(
@@ -54,6 +58,14 @@ export function Footer() {
           <div>
             <p className="label">(→) Next step</p>
             <SplitReveal as="h2" text="Got a goal? / We’ve got a *cohort.*" className="mt-6 font-display text-big font-[650] tracking-[-0.045em]" />
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Button variant="mint" size="lg" onClick={() => lead({ intent: 'callback' })} iconLeft={<Phone className="size-4" />}>
+                Get a free callback
+              </Button>
+              <Button href={whatsappLink('Hi WissensTecknik, I’d like to know more about your programs.')} target="_blank" rel="noreferrer" variant="outline" size="lg" iconLeft={<MessageCircle className="size-4" />}>
+                WhatsApp us
+              </Button>
+            </div>
           </div>
 
           <div className="mt-24 grid gap-12 border-t border-line pt-12 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
@@ -74,7 +86,7 @@ export function Footer() {
               <ul className="space-y-2.5">
                 {featuredCourses.slice(0, 6).map((c) => (
                   <li key={c.slug}>
-                    <Link to={`/courses?course=${c.slug}`} className="group text-[15px] text-fg/80 hover:text-fg">
+                    <Link to={`/courses/${c.slug}`} className="group text-[15px] text-fg/80 hover:text-fg">
                       <RollText>{c.short}</RollText>
                     </Link>
                   </li>
@@ -85,13 +97,18 @@ export function Footer() {
               <p className="label mb-5">Say hello</p>
               <ul className="space-y-2.5 text-[15px] text-fg/80">
                 <li>
-                  <a href="mailto:hello@wissenstecknik.in" className="group hover:text-fg">
-                    <RollText>hello@wissenstecknik.in</RollText>
+                  <a href={`mailto:${EMAIL}`} className="group hover:text-fg">
+                    <RollText>{EMAIL}</RollText>
                   </a>
                 </li>
                 <li>
-                  <a href="tel:+918047182200" className="group hover:text-fg">
-                    <RollText>+91 80 4718 2200</RollText>
+                  <a href={PHONE_HREF} className="group hover:text-fg">
+                    <RollText>{PHONE}</RollText>
+                  </a>
+                </li>
+                <li>
+                  <a href={whatsappLink()} target="_blank" rel="noreferrer" className="group hover:text-fg">
+                    <RollText>{`WhatsApp ${WHATSAPP}`}</RollText>
                   </a>
                 </li>
                 <li className="text-muted">

@@ -1,7 +1,7 @@
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
 import { LayoutGrid, Orbit as OrbitIcon, Rows3, Search, X } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom'
 import { categories, courses, getCourse, levels, type Category, type Level } from '@/data/courses'
 import { getLenis } from '@/lib/gsap'
 import { usePageTitle } from '@/lib/usePageTitle'
@@ -15,6 +15,8 @@ import { CourseTakeover } from '@/components/courses/Takeover'
 import { CourseHoverList } from '@/components/site/CourseList'
 import { CourseCover } from '@/components/ui/CourseCover'
 import { Button } from '@/components/ui/Button'
+import { useLead } from '@/store/lead'
+import NotFound from './NotFound'
 
 type View = 'grid' | 'list' | 'orbit'
 
@@ -77,13 +79,23 @@ const views: { id: View; label: string; Icon: typeof LayoutGrid }[] = [
 ]
 
 export default function Courses() {
-  usePageTitle('Programs')
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
+  const location = useLocation()
+  const nav = useNavigate()
+  const lead = useLead()
+  const slug = useMatch('/courses/:slug')?.params.slug
+  const open = getCourse(slug)
+  usePageTitle(open ? open.title : slug ? 'Page not found' : 'Programs')
   const [cat, setCat] = useState<Category | 'All'>('All')
   const [level, setLevel] = useState<Level | 'Any'>('Any')
   const [q, setQ] = useState('')
   const [view, setView] = useState<View>('grid')
-  const open = getCourse(params.get('course') ?? undefined)
+
+  // links from before programs had their own address (/courses?course=slug) still land right
+  const legacy = params.get('course')
+  useEffect(() => {
+    if (legacy) nav(`/courses/${legacy}`, { replace: true })
+  }, [legacy, nav])
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
@@ -95,9 +107,12 @@ export default function Courses() {
     )
   }, [cat, level, q])
 
-  const openCourse = useCallback((slug: string) => setParams({ course: slug }, { preventScrollReset: true }), [setParams])
-  const close = useCallback(() => setParams({}, { preventScrollReset: true }), [setParams])
-  const navigate = useCallback((slug: string) => setParams({ course: slug }, { replace: true, preventScrollReset: true }), [setParams])
+  // opened from the catalogue: closing steps back in history, so Back and Close agree.
+  // Arrived straight on a program link: closing lands on the catalogue.
+  const fromCatalogue = (location.state as { fromCatalogue?: boolean } | null)?.fromCatalogue
+  const openCourse = useCallback((s: string) => nav(`/courses/${s}`, { state: { fromCatalogue: true } }), [nav])
+  const close = useCallback(() => (fromCatalogue ? nav(-1) : nav('/courses', { replace: true })), [fromCatalogue, nav])
+  const navigate = useCallback((s: string) => nav(`/courses/${s}`, { replace: true, state: location.state }), [nav, location.state])
 
   const jump = (c: Category) => {
     setCat(c)
@@ -148,6 +163,8 @@ export default function Courses() {
       ))}
     </div>
   )
+
+  if (slug && !open) return <NotFound />
 
   return (
     <LayoutGroup>
@@ -205,7 +222,7 @@ export default function Courses() {
               <p className="max-w-md text-lg text-muted">No program matches that combo. Loosen a filter — or tell us what you want to learn and we’ll point you to the closest path.</p>
               <div className="flex gap-3">
                 <Button onClick={reset}>Reset filters</Button>
-                <Button to="/contact" variant="outline">
+                <Button variant="outline" onClick={() => lead({ intent: 'callback' })}>
                   Ask a counsellor
                 </Button>
               </div>

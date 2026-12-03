@@ -184,6 +184,8 @@
      on scroll-down (Navbar sets html[data-nav]). Keeps them from ever sitting under the logo. */
   .top-under-nav { top: calc(var(--nav-h, 5rem) + 0.25rem); transition: top 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
   :root[data-nav='hidden'] .top-under-nav { top: 0.75rem; }
+  /* the phone call-to-action bar takes the bottom edge; toasts sit above it */
+  @media (max-width: 1023px) { :root[data-cta-bar] .toast-stack { bottom: calc(5.25rem + env(safe-area-inset-bottom)); } }
   /* the blend trick only at the top of the page; once scrolled, the bar has its own dark glass */
   :root[data-scrolled] .nav-blend { mix-blend-mode: normal; }
   .scrollbar-none { scrollbar-width: none; }

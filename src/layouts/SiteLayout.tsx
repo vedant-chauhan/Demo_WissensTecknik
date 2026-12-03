@@ -5,6 +5,7 @@ import { useLocation, useOutlet } from 'react-router-dom'
 import { Cursor } from '@/components/fx/Cursor'
 import { Preloader } from '@/components/fx/Preloader'
 import { Footer } from '@/components/site/Footer'
+import { MobileCta } from '@/components/site/MobileCta'
 import { Navbar } from '@/components/site/Navbar'
 import { gsap, reducedMotion, ScrollTrigger } from '@/lib/gsap'
 import { isFirstPage, noteNavigation } from '@/lib/intro'
@@ -67,10 +68,13 @@ export function SiteLayout() {
   const location = useLocation()
   const outlet = useOutlet()
   const lenisRef = useRef<Lenis>()
+  // a "page" is the first path segment: /courses and /courses/ui-ux-design are the same page,
+  // so opening a program doesn't wipe the screen, reset the scroll or lose the filters
+  const page = `/${location.pathname.split('/')[1] ?? ''}`
   // count navigations during render so the arriving page already knows it isn't the first
-  const prevPath = useRef(location.pathname)
-  if (prevPath.current !== location.pathname) {
-    prevPath.current = location.pathname
+  const prevPage = useRef(page)
+  if (prevPage.current !== page) {
+    prevPage.current = page
     noteNavigation()
   }
   const first = isFirstPage()
@@ -98,7 +102,7 @@ export function SiteLayout() {
     const ids = [120, 900].map((ms) => window.setTimeout(() => ScrollTrigger.refresh(), ms))
     document.fonts?.ready.then(() => ScrollTrigger.refresh())
     return () => ids.forEach(window.clearTimeout)
-  }, [location.pathname])
+  }, [page])
 
   const scrollToHash = () => {
     if (!location.hash) return
@@ -120,6 +124,7 @@ export function SiteLayout() {
       <Cursor />
       <div className="grain-overlay" aria-hidden />
       <Navbar />
+      <MobileCta />
       <AnimatePresence
         mode="wait"
         onExitComplete={() => {
@@ -127,9 +132,9 @@ export function SiteLayout() {
           window.scrollTo(0, 0)
         }}
       >
-        <motion.div key={location.pathname} initial="initial" animate="enter" exit="exit">
-          <Curtain label={labels[location.pathname] ?? 'Lost?'} first={first} />
-          <main>{outlet && cloneElement(outlet as ReactElement, { key: location.pathname })}</main>
+        <motion.div key={page} initial="initial" animate="enter" exit="exit">
+          <Curtain label={labels[page] ?? 'Lost?'} first={first} />
+          <main>{outlet && cloneElement(outlet as ReactElement, { key: page })}</main>
           <Footer />
         </motion.div>
       </AnimatePresence>

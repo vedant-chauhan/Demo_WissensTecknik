@@ -1,12 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, MessageCircle, Phone } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { whatsappLink, WHATSAPP } from '@/data/contact'
+import { stats } from '@/data/site'
 import { fmtDate, nextCohortDate } from '@/lib/dates'
 import { finePointer, gsap, reducedMotion, useGsap } from '@/lib/gsap'
 import { useOnReveal } from '@/lib/intro'
 import { Arrow } from '@/components/fx/Scribble'
 import { LiquidField } from '@/components/fx/LiquidField'
 import { Button } from '@/components/ui/Button'
+import { useLead } from '@/store/lead'
 
 const WORDS = ['Learn.', 'Build.', 'Get hired.']
 const INTERVAL = 3.6
@@ -93,6 +96,7 @@ export function Hero() {
   const [i, setI] = useState(0)
   const [live, setLive] = useState(false)
   const cohort = nextCohortDate(9)
+  const lead = useLead()
   useMelt(type)
 
   // chrome + first word arrive once the preloader / page wipe clears
@@ -164,9 +168,10 @@ export function Hero() {
       {/* the word takes the space left between the two rows */}
       <div aria-hidden className="pointer-events-none relative z-10 flex flex-1 items-center py-6">
         <div className="container-x w-full">
-          <div ref={type} className="origin-left font-display text-[length:min(25vw,13svh)] leading-[0.84] tracking-[-0.06em] text-paper sm:text-[length:min(16.4vw,27svh,16.5rem)]">
-            {/* fixed height (two lines on phones, one above) so changing words never shifts the layout */}
-            <div className="h-[1.8em] sm:h-[0.9em]">
+          <div ref={type} className="origin-left font-display text-[length:min(calc((100vw_-_2.5rem)/4.1),13svh)] leading-[0.84] tracking-[-0.06em] text-paper sm:text-[length:min(16.4vw,27svh,16.5rem)]">
+            {/* fixed one-line height so changing words never shifts the layout; the longest word,
+                "Get hired.", is ~3.8em wide, so phones size the type to the container width / 4.1 to keep it on one line */}
+            <div className="h-[0.9em]">
               <AnimatePresence mode="wait" initial={false}>
                 {live && <KineticWord key={WORDS[i]} word={WORDS[i]} />}
               </AnimatePresence>
@@ -176,7 +181,7 @@ export function Hero() {
       </div>
 
       <div data-hero-overlay className="pointer-events-none relative z-20">
-        <div className="container-x grid items-end gap-8 pb-[max(2.5rem,10vw)] sm:pb-[max(6.5rem,8.5vw)] lg:grid-cols-[1fr_auto_1fr]">
+        <div className="container-x grid items-end gap-8 pb-[max(2rem,8vw)] sm:pb-[max(4.5rem,6vw)] lg:grid-cols-[1fr_auto_1fr]">
           <div className="max-w-md lg:max-w-xl">
             <p data-hero-in className="text-[17px] leading-relaxed text-fg/80 opacity-0 sm:text-lg">
               Small live cohorts. Mentors who ship for a living. Projects that end up in your interview, not your downloads folder.
@@ -185,10 +190,19 @@ export function Hero() {
               <Button to="/courses" variant="mint" size="lg" iconRight={<ArrowUpRight className="size-4" />}>
                 Explore programs
               </Button>
-              <Button to="/contact" variant="outline" size="lg">
-                Free demo class
+              <Button variant="outline" size="lg" onClick={() => lead({ intent: 'callback' })} iconLeft={<Phone className="size-4" />}>
+                Free callback
               </Button>
             </div>
+            <a
+              data-hero-in
+              href={whatsappLink('Hi WissensTecknik, I’d like to know more about your programs.')}
+              target="_blank"
+              rel="noreferrer"
+              className="pointer-events-auto mt-4 inline-flex items-center gap-2 text-sm text-fg/65 opacity-0 transition-colors hover:text-mint"
+            >
+              <MessageCircle className="size-4 text-mint" /> or WhatsApp a counsellor · {WHATSAPP}
+            </a>
           </div>
 
           <div data-hero-in className="hidden flex-col items-center gap-3 opacity-0 lg:flex">
@@ -199,20 +213,19 @@ export function Hero() {
             <ArrowDown className="size-3.5 text-muted" />
           </div>
 
-          <div data-hero-in className="hidden justify-self-end text-right opacity-0 sm:block">
-            <span className="label tabular">
-              0{i + 1} / 0{WORDS.length}
-            </span>
-            <div className="mt-3 flex justify-end gap-1.5">
-              {WORDS.map((_, j) => (
-                <span key={j} className="relative h-[2px] w-12 overflow-hidden bg-fg/15">
-                  {j === i && live && <motion.span key={`${i}`} className="absolute inset-0 origin-left bg-mint" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: INTERVAL, ease: 'linear' }} />}
-                  {j < i && <span className="absolute inset-0 bg-fg/60" />}
-                </span>
-              ))}
-            </div>
-            <p className="label mt-3">Click anywhere for the next word</p>
-          </div>
+          {/* proof, in the first screen: the three numbers people ask a counsellor about first */}
+          <ul data-hero-in className="grid grid-cols-3 gap-4 border-t border-fg/15 pt-5 opacity-0 sm:max-w-lg lg:justify-self-end lg:border-0 lg:pt-0 lg:text-right">
+            {[
+              [`${stats.placementRate}%`, 'placed in 6 months'],
+              [`${stats.partners}+`, 'hiring partners'],
+              [`₹${stats.highestCtc}L`, 'highest package'],
+            ].map(([v, k]) => (
+              <li key={k} className="min-w-0">
+                <p className="font-display text-[clamp(1.6rem,3vw,2.6rem)] font-[680] leading-none tracking-[-0.05em] text-paper">{v}</p>
+                <p className="mt-1.5 font-mono text-[10px] uppercase leading-snug tracking-[0.14em] text-fg/55">{k}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

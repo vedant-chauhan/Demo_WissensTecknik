@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { Course } from '@/data/courses'
+import { emi, type Course } from '@/data/courses'
+import { formatINR } from '@/lib/utils'
 import { CourseCover } from '@/components/ui/CourseCover'
 
 /**
@@ -20,10 +21,10 @@ export function CourseHoverList({ courses, onOpen, startIndex = 1 }: { courses: 
               <span className="relative min-w-0 flex-1 line-clamp-2 font-display text-[clamp(1.5rem,4.4vw,4.4rem)] font-[620] leading-[1.05] tracking-[-0.045em] transition-[transform,color] duration-700 ease-expo group-hover:translate-x-4 group-hover:text-paper">
                 {c.title}
               </span>
-              <span className="relative hidden w-48 shrink-0 font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-colors duration-500 group-hover:text-paper/70 md:block">
-                {c.category}
+              <span className="relative hidden w-52 shrink-0 font-mono text-[11px] uppercase leading-relaxed tracking-[0.16em] text-muted transition-colors duration-500 group-hover:text-paper/70 md:block">
+                {c.category} · {c.level}
                 <br />
-                {c.level} · {c.months} mo
+                {c.months} mo · <span className="text-fg transition-colors duration-500 group-hover:text-mint">{formatINR(emi(c))}/mo</span>
               </span>
               <span className="relative ml-4 flex size-12 shrink-0 items-center justify-center rounded-full border border-fg/20 transition-all duration-700 ease-expo group-hover:rotate-45 group-hover:border-mint group-hover:bg-mint group-hover:text-ink">
                 <ArrowUpRight className="size-5" />
@@ -38,7 +39,7 @@ export function CourseHoverList({ courses, onOpen, startIndex = 1 }: { courses: 
                   {inner}
                 </button>
               ) : (
-                <Link to={`/courses?course=${c.slug}`} className={cls}>
+                <Link to={`/courses/${c.slug}`} className={cls}>
                   {inner}
                 </Link>
               )}

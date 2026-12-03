@@ -1,13 +1,16 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, FlaskConical, Hammer, ListChecks, PlayCircle, Radio, Star, X } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Download, FlaskConical, Hammer, ListChecks, MessageCircle, Phone, PlayCircle, Radio, Share2, Star, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useHref } from 'react-router-dom'
 import { cohortDates, courses, emi, totalHours, totalLessons, type Course, type LessonType } from '@/data/courses'
+import { whatsappLink } from '@/data/contact'
 import { getMentor } from '@/data/people'
-import { celebrateFrom } from '@/lib/confetti'
 import { fmtDate } from '@/lib/dates'
+import { finePointer } from '@/lib/gsap'
 import { useEscape, useLockBodyScroll } from '@/lib/hooks'
 import { cn, formatINR } from '@/lib/utils'
+import { useLead } from '@/store/lead'
 import { useToast } from '@/store/toast'
 import { CourseCover } from '@/components/ui/CourseCover'
 import { AccordionItem } from '@/components/ui/Accordion'
@@ -33,13 +36,14 @@ function Block({ n, title, children, className }: { n: string; title: string; ch
 
 /**
  * Full-screen program page. The card's cover morphs into the header (shared layoutId), the
- * URL carries ?course=slug so it's linkable and the back button closes it.
+ * page has its own address (/courses/slug) so it can be shared, and the back button closes it.
  */
 export function CourseTakeover({ course, onClose, onNavigate }: { course: Course; onClose: () => void; onNavigate: (slug: string) => void }) {
   const scroller = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
-  const reserveBtn = useRef<HTMLDivElement>(null)
   const toast = useToast()
+  const lead = useLead()
+  const href = useHref(`/courses/${course.slug}`)
   const [openModule, setOpenModule] = useState(0)
   const [cohort, setCohort] = useState(0)
   const [reserved, setReserved] = useState<Record<string, boolean>>({})
@@ -50,21 +54,55 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
   const prev = courses[(idx - 1 + courses.length) % courses.length]
   const next = courses[(idx + 1) % courses.length]
   const held = reserved[course.slug]
+  // only the program the page opened on shares its cover with a card. A layoutId that changes in
+  // place (prev/next) leaves the exit animation waiting forever, so the closed page stays mounted
+  // as an invisible layer over the catalogue
+  const [openedOn] = useState(course.slug)
 
   useLockBodyScroll(true)
   useEscape(onClose)
-  useEffect(() => closeBtn.current?.focus({ preventScroll: true }), [])
+  // keyboard and mouse users land on Close; on phones a focus ring on arrival is just noise
+  useEffect(() => {
+    if (finePointer()) closeBtn.current?.focus({ preventScroll: true })
+  }, [])
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 })
     setOpenModule(0)
     setCohort(0)
   }, [course.slug])
 
+  // the seat is held only once we have a name and number to hold it against
   const reserve = () => {
     if (held) return
-    celebrateFrom(reserveBtn.current)
-    setReserved((r) => ({ ...r, [course.slug]: true }))
-    toast({ title: 'Seat held for 48 hours', body: `${course.short} · cohort starting ${fmtDate(dates[cohort])}. A counsellor will call you today.`, tone: 'success' })
+    const slug = course.slug
+    const start = dates[cohort]
+    lead({
+      intent: 'reserve',
+      course,
+      cohort: start,
+      onDone: () => setReserved((r) => ({ ...r, [slug]: true })),
+    })
+  }
+  const syllabus = () => lead({ intent: 'syllabus', course })
+  const callback = () => lead({ intent: 'callback', course })
+
+  const share = async () => {
+    const url = new URL(href, window.location.href).toString()
+    const data = { title: `${course.title} · WissensTecknik`, text: course.tagline, url }
+    if (navigator.share && !window.matchMedia('(pointer: fine)').matches) {
+      try {
+        await navigator.share(data)
+        return
+      } catch {
+        /* cancelled: fall through to copying */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      toast({ title: 'Link copied', body: 'Paste it anywhere: it opens straight on this program.', tone: 'info' })
+    } catch {
+      toast({ title: 'Copy this link', body: url, tone: 'info' })
+    }
   }
 
   const stats = [
@@ -82,7 +120,12 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
       <div ref={scroller} data-lenis-prevent data-theme="paper" className="absolute inset-0 overflow-y-auto overscroll-contain text-fg" onScroll={(e) => setPastCover(e.currentTarget.scrollTop > window.innerHeight * 0.45)}>
         {/* cover header */}
         <div className="relative h-[64svh] min-h-[440px] p-2.5 sm:p-4">
-          <motion.div layoutId={`cover-${course.slug}`} className="relative h-full overflow-hidden rounded-[32px]" transition={{ duration: 0.85, ease }}>
+          <motion.div
+            key={`cover-${course.slug}`}
+            layoutId={course.slug === openedOn ? `cover-${course.slug}` : undefined}
+            className="relative h-full overflow-hidden rounded-[32px]"
+            transition={{ duration: 0.85, ease }}
+          >
             <CourseCover course={course} showGlyph={false} className="absolute inset-0" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
           </motion.div>
@@ -94,7 +137,7 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
           >
             {/* right padding keeps the label clear of the fixed Close button */}
-            <p className="pr-28 font-mono text-[11px] uppercase tracking-[0.18em] text-white/80">
+            <p className="pr-44 font-mono text-[11px] uppercase tracking-[0.18em] text-white/80">
               Program {String(idx + 1).padStart(2, '0')} / {courses.length} — {course.category} · {course.level}
             </p>
             <div>
@@ -170,6 +213,12 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
                     </AccordionItem>
                   ))}
                 </div>
+                <button onClick={syllabus} className="group mt-7 inline-flex items-center gap-3 rounded-full border border-fg/20 py-2 pl-2 pr-5 transition-colors hover:border-electric">
+                  <span className="flex size-9 items-center justify-center rounded-full bg-electric text-white transition-transform duration-500 ease-expo group-hover:translate-y-0.5">
+                    <Download className="size-4" />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em]">Full syllabus as PDF</span>
+                </button>
               </Block>
 
               <Block n="03" title="What you’ll ship">
@@ -257,14 +306,26 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
                     <motion.div className="h-full rounded-full bg-flare" initial={{ width: 0 }} animate={{ width: `${(1 - course.seatsLeft / course.seatsTotal) * 100}%` }} transition={{ duration: 1.4, delay: 0.9, ease: [0.16, 1, 0.3, 1] }} />
                   </div>
                 </div>
-                <div ref={reserveBtn} className="mt-8 grid gap-3">
+                <div className="mt-8 grid gap-3">
                   <Button variant={held ? 'paper' : 'mint'} size="lg" onClick={reserve} className="w-full" iconRight={held ? <Check className="size-4" /> : <ArrowUpRight className="size-4" />}>
                     {held ? 'Seat held · 48h' : 'Reserve my seat'}
                   </Button>
-                  <Button to={`/contact?course=${course.slug}`} variant="outline" size="lg" className="w-full">
+                  <Button variant="outline" size="lg" onClick={syllabus} className="w-full" iconRight={<Download className="size-4" />}>
+                    Download syllabus
+                  </Button>
+                  <Button variant="outline" size="lg" onClick={callback} className="w-full" iconRight={<Phone className="size-4" />}>
                     Talk to a counsellor
                   </Button>
                 </div>
+                <p className="mt-3 text-center text-[13px] text-fg/55">No payment to reserve · seat held free for 48 hours</p>
+                <a
+                  href={whatsappLink(`Hi WissensTecknik, I have a question about ${course.title}.`)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-5 flex items-center justify-center gap-2 border-t border-fg/10 pt-5 text-sm font-medium text-fg/80 transition-colors hover:text-mint"
+                >
+                  <MessageCircle className="size-4 text-mint" /> Ask on WhatsApp
+                </a>
                 <ul className="mt-7 space-y-2.5 text-sm text-fg/70">
                   {['7-day no-questions refund', 'Career coach for 12 months', 'Verifiable project certificate'].map((t) => (
                     <li key={t} className="flex items-center gap-2.5">
@@ -303,21 +364,26 @@ export function CourseTakeover({ course, onClose, onNavigate }: { course: Course
       {/* below desktop, once the cover has scrolled away, a frosted bar sits behind Close so text
           scrolls under the bar instead of colliding with the floating button */}
       <div aria-hidden className={cn('pointer-events-none fixed inset-x-0 top-0 z-[5] flex h-[88px] items-center border-b border-fg/10 bg-paper/85 px-5 backdrop-blur-xl transition-opacity duration-300 sm:h-[112px] sm:px-8 lg:hidden', pastCover ? 'opacity-100' : 'opacity-0')}>
-        <p className="max-w-[calc(100%-8.5rem)] truncate font-display text-lg font-[640] tracking-[-0.03em] text-ink">{course.short}</p>
+        <p className="max-w-[calc(100%-12.5rem)] truncate font-display text-lg font-[640] tracking-[-0.03em] text-ink">{course.short}</p>
       </div>
-      <AnimatePresence>
-        <motion.button
+      <motion.div
+        className="fixed right-5 top-5 z-10 flex gap-2 sm:right-8 sm:top-8"
+        initial={{ scale: 0, rotate: -90 }}
+        animate={{ scale: 1, rotate: 0, transition: { delay: 0.5, type: 'spring', stiffness: 300, damping: 20 } }}
+        exit={{ scale: 0, transition: { duration: 0.2 } }}
+      >
+        <button onClick={share} className="flex size-12 items-center justify-center rounded-full bg-paper text-ink shadow-lift transition-colors hover:bg-mint" aria-label="Share this program" title="Share">
+          <Share2 className="size-4" />
+        </button>
+        <button
           ref={closeBtn}
           onClick={onClose}
-          initial={{ scale: 0, rotate: -90 }}
-          animate={{ scale: 1, rotate: 0, transition: { delay: 0.5, type: 'spring', stiffness: 300, damping: 20 } }}
-          exit={{ scale: 0, transition: { duration: 0.2 } }}
-          className="fixed right-5 top-5 z-10 flex h-12 items-center gap-2 rounded-full bg-ink pl-5 pr-4 font-mono text-[11px] uppercase tracking-[0.16em] text-paper shadow-lift transition-colors hover:bg-flare sm:right-8 sm:top-8"
+          className="flex h-12 items-center gap-2 rounded-full bg-ink pl-5 pr-4 font-mono text-[11px] uppercase tracking-[0.16em] text-paper shadow-lift transition-colors hover:bg-flare"
           aria-label="Close program"
         >
           Close <X className="size-4" />
-        </motion.button>
-      </AnimatePresence>
+        </button>
+      </motion.div>
     </motion.div>,
     document.body,
   )

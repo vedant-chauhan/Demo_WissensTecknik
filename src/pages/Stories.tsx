@@ -341,7 +341,7 @@ function StoryDrawer({ story, onClose }: { story: Story | null; onClose: () => v
               iconRight={<ArrowUpRight className="size-4" />}
               onClick={() => {
                 onClose()
-                navigate(`/courses?course=${s.courseSlug}`)
+                navigate(`/courses/${s.courseSlug}`)
               }}
             >
               Explore {s.program}
