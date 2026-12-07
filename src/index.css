@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────────────────── Tokens ─────────────────────────
+   RGB channels so Tailwind alpha modifiers work (bg-fg/10).
+   Any subtree can re-scope the palette with data-theme. */
+@layer base {
+  :root { --nav-h: 5rem; }
+  @media (min-width: 640px) { :root { --nav-h: 6rem; } }
+  :root,
+  [data-theme='paper'] {
+    color-scheme: light;
+    --bg: 242 238 230;
+    --surface: 250 248 243;
+    --fg: 12 12 14;
+    --muted: 107 102 92;
+    --line: 212 205 191;
+    --brand: 61 91 255;
+    --accent: 46 230 166;
+  }
+
+  [data-theme='ink'],
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --bg: 10 10 12;
+    --surface: 20 20 24;
+    --fg: 242 238 230;
+    --muted: 150 145 136;
+    --line: 46 45 50;
+    --brand: 104 128 255;
+    --accent: 46 230 166;
+  }
+
+  [data-theme='electric'] {
+    color-scheme: dark;
+    --bg: 61 91 255;
+    --surface: 78 106 255;
+    --fg: 246 244 238;
+    --muted: 205 214 255;
+    --line: 125 146 255;
+    --brand: 10 10 12;
+    --accent: 46 230 166;
+  }
+
+  [data-theme='mint'] {
+    color-scheme: light;
+    --bg: 46 230 166;
+    --surface: 92 238 186;
+    --fg: 10 10 12;
+    --muted: 18 84 62;
+    --line: 22 160 116;
+    --brand: 10 10 12;
+    --accent: 10 10 12;
+  }
+
+  html {
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto;
+    background: #0a0a0c;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    overflow-x: clip;
+  }
+
+  [data-theme] {
+    color: rgb(var(--fg));
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+
+  ::selection {
+    background: #2ee6a6;
+    color: #0a0a0c;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  button:not(:disabled), [role='button'] {
+    cursor: pointer;
+  }
+
+  /* Custom cursor takes over on fine pointers; text fields keep their caret. */
+  html.has-cursor, html.has-cursor * { cursor: none !important; }
+  html.has-cursor input, html.has-cursor textarea, html.has-cursor select, html.has-cursor [contenteditable] { cursor: text !important; }
+
+  /* Lenis */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
+}
+
+/* ───────────────────────── Components ───────────────────────── */
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1560px] px-5 sm:px-8 lg:px-12;
+  }
+
+  /* mono micro-label: "(01) — Manifesto" */
+  .label {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted;
+  }
+  .serif-i {
+    @apply font-serif font-normal italic;
+    letter-spacing: -0.02em;
+  }
+
+  .text-stroke {
+    -webkit-text-stroke: 1.5px currentColor;
+    color: transparent;
+  }
+}
+
+/* ───────────────────────── Utilities ───────────────────────── */
+@layer utilities {
+  .mask-fade-y {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  /* Sticky bars sit just under the menu bar while it shows, and slide up when it ducks away
+     on scroll-down (Navbar sets html[data-nav]). Keeps them from ever sitting under the logo. */
+  .top-under-nav { top: calc(var(--nav-h, 5rem) + 0.25rem); transition: top 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
+  :root[data-nav='hidden'] .top-under-nav { top: 0.75rem; }
+  /* the phone call-to-action bar takes the bottom edge; toasts sit above it */
+  @media (max-width: 1023px) { :root[data-cta-bar] .toast-stack { bottom: calc(5.25rem + env(safe-area-inset-bottom)); } }
+  /* the blend trick only at the top of the page; once scrolled, the bar has its own dark glass */
+  :root[data-scrolled] .nav-blend { mix-blend-mode: normal; }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  .preserve-3d { transform-style: preserve-3d; }
+
+  /* mask for split-text rows; padding keeps descenders and italic overhang visible */
+  .split-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: 0.06em 0.08em 0.14em;
+    margin: -0.06em -0.08em -0.14em;
+  }
+}
+
+/* Film grain over everything — sells the "printed" feel without an image. */
+.grain-overlay {
+  position: fixed;
+  inset: -50%;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -2%); }
+  80% { transform: translate(3%, 4%); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
