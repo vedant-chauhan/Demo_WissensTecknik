@@ -84,7 +84,7 @@ export function CourseCard({ course, index, onOpen, shared = true }: { course: C
               <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">No-cost EMI · {formatINR(course.price)} total</p>
             </div>
             <div className="shrink-0 text-right">
-              <p className={cn('font-mono text-[10px] uppercase tracking-[0.14em]', course.seatsLeft <= 10 ? 'text-flare' : 'text-muted')}>{course.seatsLeft <= 10 ? `${course.seatsLeft} seats left` : 'Next cohort'}</p>
+              <p className={cn('font-mono text-[10px] uppercase tracking-[0.14em]', course.seatsLeft <= 10 ? 'text-flare-deep' : 'text-muted')}>{course.seatsLeft <= 10 ? `${course.seatsLeft} seats left` : 'Next cohort'}</p>
               <p className="mt-1.5 font-display text-lg font-[620] leading-none tracking-[-0.03em]">{fmtDate(cohortDates(course)[0])}</p>
             </div>
           </div>

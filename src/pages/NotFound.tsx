@@ -8,6 +8,7 @@ export default function NotFound() {
   usePageTitle('Page not found')
   return (
     <section data-theme="ink" className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-ink px-5 pb-16 pt-32 text-center">
+      <h1 className="sr-only">Page not found</h1>
       <p className="label">Error 404 · this page skipped class</p>
       <ProximityText text="404" className="mt-6 text-[38vw] leading-[0.8] tracking-[-0.06em] sm:text-[30vw]" radius={420} />
       <div className="relative mt-8">

@@ -4,6 +4,10 @@ import { useLayoutEffect, type DependencyList, type RefObject } from 'react'
 
 gsap.registerPlugin(ScrollTrigger)
 gsap.defaults({ ease: 'expo.out', duration: 1 })
+// The site restores scroll itself (top of page on a new visit, where you were on Back). ScrollTrigger
+// remembers the browser setting it saw at load ('auto') and writes it back on every refresh, which
+// let the browser jump the leaving page on Back/Forward — tell it the setting we want instead.
+if (typeof window !== 'undefined') ScrollTrigger.clearScrollMemory('manual')
 
 export { gsap, ScrollTrigger }
 

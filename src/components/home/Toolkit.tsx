@@ -13,7 +13,7 @@ const styles = [
   'border-2 border-paper/70 text-paper',
   'bg-lilac text-ink',
   'bg-sun text-ink',
-  'bg-flare text-white',
+  'bg-flare text-ink',
 ]
 const stickers = [
   { t: 'hire me', c: 'bg-mint text-ink' },

@@ -44,12 +44,15 @@ function Magnetic({ children, strength = 0.35, className, inner = 0.2 }: { child
 export function CircleCTA({ to, label, className, size = 168 }: { to: string; label: string; className?: string; size?: number }) {
   const text = `${label} • ${label} • `
   const id = `cta-${useId().replace(/:/g, '')}`
+  // `className` (placement) goes on the magnetic wrapper: the pull is a transform on that wrapper,
+  // and a transform turns it into the containing block of anything absolutely positioned inside —
+  // placing the link itself made it jump off-screen the moment the cursor touched it
   return (
-    <Magnetic strength={0.4} inner={0.15}>
+    <Magnetic strength={0.4} inner={0.15} className={className}>
       <Link
         to={to}
         aria-label={label}
-        className={cn('group relative flex items-center justify-center rounded-full transition-transform duration-700 ease-expo hover:scale-[1.06] bg-mint text-ink', className)}
+        className="group relative flex items-center justify-center rounded-full bg-mint text-ink transition-transform duration-700 ease-expo hover:scale-[1.06]"
         style={{ width: size, height: size }}
       >
         <svg viewBox="0 0 200 200" className="absolute inset-0 size-full animate-spin-slow" aria-hidden>

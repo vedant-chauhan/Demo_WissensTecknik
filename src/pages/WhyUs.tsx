@@ -26,7 +26,8 @@ function Hero() {
       <div aria-hidden className="pointer-events-none absolute -right-[20vw] -top-[20vw] size-[60vw] rounded-full bg-electric/25 blur-[120px]" />
       <div className="container-x relative">
         <p className="label">(Why us) — the honest version</p>
-        <CircleCTA to="/contact" label="Sit in on a live class" className="absolute right-12 top-0 hidden xl:flex" />
+        {/* z-10: the headline spans the full width and would otherwise sit on top of it and take its clicks */}
+        <CircleCTA to="/contact" label="Sit in on a live class" className="absolute right-12 top-0 z-10 hidden xl:flex" />
         <h1 className="mt-8 font-display text-mega font-[680]" aria-label="Not another course. A career engine.">
           <SplitReveal as="span" by="chars" trigger="load" text="Not another" className="block" />
           <span className="block">
@@ -148,13 +149,13 @@ function Reasons() {
               className={cn('grid min-h-[72vh] origin-top gap-10 overflow-hidden rounded-[36px] p-7 text-fg shadow-lift sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:p-16', themeOf[r.theme][1])}
             >
               <div className="flex flex-col">
-                <p className="label flex items-center gap-3 text-fg/70">
+                <p className="label flex items-center gap-3 text-fg">
                   <span>Promise 0{i + 1}</span>
                   <span className="h-px w-10 bg-current opacity-40" />
                   <span>of 05</span>
                 </p>
                 <SplitReveal as="h3" text={r.t} className="mt-6 font-display text-big font-[650]" />
-                <p className="mt-6 max-w-lg text-lg leading-relaxed text-fg/75">{r.d}</p>
+                <p className="mt-6 max-w-lg text-lg leading-relaxed text-fg">{r.d}</p>
                 <ul className="mt-auto space-y-3 pt-10">
                   {r.f.map((f) => (
                     <li key={f} className="flex items-center gap-3 border-t border-fg/15 pt-3 text-[15px]">
@@ -251,11 +252,11 @@ function Compare() {
           </div>
           {/* us — grows from the left edge up to the handle */}
           <div data-theme="electric" className="absolute inset-0 bg-electric p-7 sm:p-12" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-            <p className="label text-fg/80">WissensTecknik</p>
+            <p className="label text-fg">WissensTecknik</p>
             <ul className="mt-8">
               {us.map((t, i) => (
                 <li key={t} className="flex items-center gap-5 border-t border-fg/20 py-4 font-display text-[clamp(1.4rem,3.2vw,3rem)] font-[620] leading-none tracking-[-0.04em]">
-                  <span className="w-8 shrink-0 font-mono text-xs tracking-normal text-fg/60">0{i + 1}</span>
+                  <span className="w-8 shrink-0 font-mono text-xs tracking-normal text-fg">0{i + 1}</span>
                   <span className="flex size-[0.8em] shrink-0 items-center justify-center rounded-full bg-mint text-ink">
                     <Check className="size-[0.55em]" strokeWidth={3} />
                   </span>

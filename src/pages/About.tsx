@@ -157,7 +157,7 @@ const values = [
   ['Small beats scale', 'Twelve learners per mentor, always. When demand grows, we hire mentors — we never grow the batch.', 'bg-mint text-ink'],
   ['Shipped beats certified', 'Your portfolio is the certificate. Twelve projects, reviewed like production code.', 'bg-lilac text-ink'],
   ['Honest beats impressive', 'We publish the misses next to the wins. A real 94% beats a fake 100%.', 'bg-sun text-ink'],
-  ['Outcomes beat everything', 'We measure ourselves by one number: did you get the job you came for?', 'bg-flare text-white'],
+  ['Outcomes beat everything', 'We measure ourselves by one number: did you get the job you came for?', 'bg-flare text-ink'],
 ] as const
 
 function Values() {
@@ -178,7 +178,7 @@ function Values() {
                 aria-expanded={on}
                 className={cn('relative shrink-0 overflow-hidden rounded-[28px] text-left transition-[flex-grow,height] duration-[900ms] ease-expo lg:shrink lg:basis-0', tone, on ? 'h-[380px] lg:h-auto lg:grow-[5]' : 'h-[76px] lg:h-auto lg:grow')}
               >
-                <span className="absolute left-6 top-6 font-mono text-xs opacity-70">0{i + 1}</span>
+                <span className="absolute left-6 top-6 font-mono text-xs">0{i + 1}</span>
                 <span className={cn('absolute right-5 top-5 flex size-10 items-center justify-center rounded-full border border-current opacity-60 transition-transform duration-700 ease-expo', on && 'rotate-45')}>
                   <Plus className="size-4" />
                 </span>

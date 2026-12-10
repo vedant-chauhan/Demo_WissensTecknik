@@ -93,7 +93,10 @@ export function SplitReveal({
 
   let k = 0
   return (
-    <Tag ref={ref} className={className} aria-label={text.replace(/[*/]/g, ' ').replace(/\s+/g, ' ').trim()}>
+    // the split letters are hidden from assistive tech; one plain copy is read instead
+    // (aria-label would be ignored on a span or paragraph)
+    <Tag ref={ref} className={className}>
+      <span className="sr-only">{text.replace(/[*/]/g, ' ').replace(/\s+/g, ' ').trim()}</span>
       {lines.map((segs, li) => (
         <span key={li} aria-hidden className="block">
           {segs.map((seg, si) =>
@@ -206,7 +209,8 @@ export function Odometer({ value, className, duration = 2.2 }: { value: string; 
     [value],
   )
   return (
-    <span ref={ref} className={cn('inline-flex tabular', className)} aria-label={value}>
+    <span ref={ref} className={cn('inline-flex tabular', className)}>
+      <span className="sr-only">{value}</span>
       {value.split('').map((ch, i) =>
         /\d/.test(ch) ? (
           <span key={i} aria-hidden className="relative inline-block h-[1em] overflow-hidden leading-none">
@@ -278,8 +282,11 @@ export function Scramble({ text, className, trigger = 'view', delay = 0, speed =
   )
 
   return (
-    <span ref={ref} className={className} aria-label={text} onPointerEnter={trigger === 'hover' ? () => run.current() : undefined}>
-      {text}
+    <span className={className} onPointerEnter={trigger === 'hover' ? () => run.current() : undefined}>
+      <span className="sr-only">{text}</span>
+      <span ref={ref} aria-hidden>
+        {text}
+      </span>
     </span>
   )
 }
@@ -335,8 +342,10 @@ export function ProximityText({
       active = e.clientX > r.left - radius && e.clientX < r.right + radius && e.clientY > r.top - radius && e.clientY < r.bottom + radius
       if (active) kick()
     }
-    // touch / no-hover: a slow wave rolls through the word instead
+    // touch / no-hover: a slow wave rolls through the word instead — only while it's on screen,
+    // since every step re-lays out the text (it sits in the footer of every page)
     let wave: gsap.core.Tween | undefined
+    let io: IntersectionObserver | undefined
     if (!window.matchMedia('(hover: hover)').matches && !reducedMotion()) {
       const o = { p: -0.3 }
       wave = gsap.to(o, {
@@ -345,23 +354,28 @@ export function ProximityText({
         repeat: -1,
         ease: 'sine.inOut',
         yoyo: true,
+        paused: true,
         onUpdate: () => {
           chars.forEach((_, i) => (cur[i] = Math.max(0, 1 - Math.abs(i / Math.max(1, chars.length - 1) - o.p) * 3) ** 1.4))
           apply()
         },
       })
+      io = new IntersectionObserver(([e]) => (e.isIntersecting ? wave?.play() : wave?.pause()))
+      io.observe(el)
     }
     apply()
     window.addEventListener('pointermove', move, { passive: true })
     return () => {
       window.removeEventListener('pointermove', move)
       cancelAnimationFrame(raf)
+      io?.disconnect()
       wave?.kill()
     }
   }, [text, radius, min.wght, min.wdth, max.wght, max.wdth])
 
   return (
-    <span ref={ref} className={cn('inline-block whitespace-nowrap font-display', className)} aria-label={text}>
+    <span ref={ref} className={cn('inline-block whitespace-nowrap font-display', className)}>
+      <span className="sr-only">{text}</span>
       {text.split('').map((c, i) => (
         <span key={i} data-c aria-hidden className="inline-block whitespace-pre" style={{ fontVariationSettings: `'wght' ${min.wght}, 'wdth' ${min.wdth}` }}>
           {c}

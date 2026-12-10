@@ -288,7 +288,7 @@ function Form() {
               <div className="mt-12 flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
                 <AnimatePresence>
                   {Object.values(errors).some(Boolean) && (
-                    <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="font-serif text-xl italic text-flare" role="alert">
+                    <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="font-serif text-xl italic text-flare-deep" role="alert">
                       {errors.name ? 'We’d love to know your name. ' : ''}
                       {errors.phone ? 'We need a 10-digit mobile number to call you. ' : ''}
                       {errors.email ? 'That email doesn’t look right — or leave it blank.' : ''}

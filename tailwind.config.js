@@ -21,7 +21,8 @@ export default {
         mint: { DEFAULT: '#2EE6A6', deep: '#067A58' },
         lilac: '#B9A6FF',
         sun: '#FFB547',
-        flare: '#FF5B37',
+        // deep: the same orange-red dark enough for small text on paper (5:1 on #F2EEE6)
+        flare: { DEFAULT: '#FF5B37', deep: '#B8380F' },
       },
       fontFamily: {
         display: ['"Bricolage Grotesque Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
@@ -57,6 +58,8 @@ export default {
           '66%': { transform: 'translate(-6%,8%) scale(0.92)' },
         },
         eq: { '0%,100%': { transform: 'scaleY(0.25)' }, '50%': { transform: 'scaleY(1)' } },
+        'scroll-cue': { from: { transform: 'translateY(-100%)' }, to: { transform: 'translateY(200%)' } },
+        nudge: { '0%,100%': { transform: 'translateX(0)' }, '50%': { transform: 'translateX(5px)' } },
       },
       animation: {
         'pulse-ring': 'pulse-ring 1.8s cubic-bezier(.16,1,.3,1) infinite',
@@ -66,6 +69,8 @@ export default {
         caret: 'caret 1s steps(1) infinite',
         blob: 'blob 14s ease-in-out infinite',
         eq: 'eq 1.1s ease-in-out infinite',
+        'scroll-cue': 'scroll-cue 1.6s ease-in-out infinite',
+        nudge: 'nudge 2s ease-in-out infinite',
       },
     },
   },

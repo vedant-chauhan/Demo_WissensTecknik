@@ -270,7 +270,7 @@ export function Journey() {
             <SplitReveal as="h2" text="From curious / to *hired,* / in six moves." className="mt-7 font-display text-huge font-[650]" />
             <p className="mt-8 max-w-md text-lg text-muted">The same path every one of our 18,400 learners walked. Nothing hidden, nothing skipped.</p>
             <p className="label mt-12 hidden items-center gap-3 text-fg lg:flex">
-              Keep scrolling <ArrowRight className="size-4 animate-[float_2s_ease-in-out_infinite]" />
+              Keep scrolling <ArrowRight className="size-4 animate-nudge" />
             </p>
           </div>
 

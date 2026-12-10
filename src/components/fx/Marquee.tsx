@@ -62,7 +62,9 @@ export function VelocityMarquee({
     <div ref={wrap} className={cn('overflow-hidden', className)}>
       <div ref={track} className={cn('flex w-max will-change-transform', trackClassName)}>
         {Array.from({ length: copies }).map((_, i) => (
-          <div key={i} aria-hidden={i > 0} className="flex shrink-0 items-center">
+          // the repeats are only there to fill the loop: hidden from screen readers and out of the Tab order
+          // (React 18 has no typed `inert` prop; an empty string sets the attribute)
+          <div key={i} aria-hidden={i > 0} {...(i > 0 ? ({ inert: '' } as object) : {})} className="flex shrink-0 items-center">
             {children}
           </div>
         ))}

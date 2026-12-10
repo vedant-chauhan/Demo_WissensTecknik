@@ -23,10 +23,14 @@ export function Flashlight({ children, className, radius = 220, ghostClassName, 
     const xTo = gsap.quickTo(pos, 'x', { duration: 0.6, ease: 'power3.out', onUpdate: apply })
     const yTo = gsap.quickTo(pos, 'y', { duration: 0.6, ease: 'power3.out', onUpdate: apply })
     let wander: gsap.core.Timeline | undefined
+    let io: IntersectionObserver | undefined
     const hover = window.matchMedia('(hover: hover)').matches
     if (!hover) {
-      wander = gsap.timeline({ repeat: -1, yoyo: true, onUpdate: apply, defaults: { ease: 'sine.inOut', duration: 2.6 } })
+      // only wanders while on screen: every step repaints the masked layer
+      wander = gsap.timeline({ repeat: -1, yoyo: true, paused: true, onUpdate: apply, defaults: { ease: 'sine.inOut', duration: 2.6 } })
       wander.to(pos, { x: el.clientWidth * 0.8, y: el.clientHeight * 0.3 }).to(pos, { x: el.clientWidth * 0.25, y: el.clientHeight * 0.75 }).to(pos, { x: el.clientWidth * 0.7, y: el.clientHeight * 0.7 })
+      io = new IntersectionObserver(([e]) => (e.isIntersecting ? wander?.play() : wander?.pause()))
+      io.observe(el)
     }
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect()
@@ -39,6 +43,7 @@ export function Flashlight({ children, className, radius = 220, ghostClassName, 
     el.addEventListener('pointerenter', enter)
     el.addEventListener('pointerleave', leave)
     return () => {
+      io?.disconnect()
       wander?.kill()
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerenter', enter)

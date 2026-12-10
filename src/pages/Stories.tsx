@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Star } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { stories, type Story, type Track } from '@/data/people'
 import { reducedMotion } from '@/lib/gsap'
@@ -16,6 +16,8 @@ import { Drawer } from '@/components/ui/Overlay'
 import { Button } from '@/components/ui/Button'
 
 const ease = [0.76, 0, 0.24, 1] as const
+/** How long each story stays up before the hero rolls to the next one (s). */
+const DWELL = 5
 const BEFORE = '#8B7BE8'
 const AFTER = '#1AB884'
 
@@ -34,20 +36,38 @@ function Slot({ text, className }: { text: string; className?: string }) {
 
 function Hero() {
   const [i, setI] = useState(0)
-  const [running, setRunning] = useState(false)
+  const [started, setStarted] = useState(false)
+  // the roll pauses while the hero is off screen or under the pointer, and stops for good
+  // once the visitor picks a story themselves
+  const [onScreen, setOnScreen] = useState(true)
+  const [hovered, setHovered] = useState(false)
+  const [picked, setPicked] = useState(false)
+  const root = useRef<HTMLElement>(null)
+  const running = started && onScreen && !hovered && !picked && !reducedMotion()
   useOnReveal((d) => {
-    const t = window.setTimeout(() => setRunning(true), d * 1000)
+    const t = window.setTimeout(() => setStarted(true), d * 1000)
     return () => window.clearTimeout(t)
   })
   useEffect(() => {
-    if (!running || reducedMotion()) return
-    const t = window.setInterval(() => setI((n) => (n + 1) % stories.length), 3200)
-    return () => window.clearInterval(t)
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.25 })
+    if (root.current) io.observe(root.current)
+    return () => io.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!running) return
+    const t = window.setTimeout(() => setI((n) => (n + 1) % stories.length), DWELL * 1000)
+    return () => window.clearTimeout(t)
   }, [running, i])
   const s = stories[i]
 
   return (
-    <section data-theme="ink" className="relative overflow-hidden bg-ink pb-20 pt-40 sm:pt-48">
+    <section
+      ref={root}
+      data-theme="ink"
+      className="relative overflow-hidden bg-ink pb-20 pt-40 sm:pt-48"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+    >
       <div aria-hidden className="pointer-events-none absolute -right-[10vw] top-[20vh] size-[50vw] rounded-full blur-[140px] transition-colors duration-1000" style={{ background: `${s.hue[0]}40` }} />
       <div className="container-x relative">
         <div className="flex items-start justify-between gap-6">
@@ -95,9 +115,24 @@ function Hero() {
 
         <div className="mt-10 flex gap-1.5" role="tablist" aria-label="Choose a story">
           {stories.map((x, k) => (
-            <button key={x.id} onClick={() => setI(k)} className="group h-8 flex-1 py-3.5" role="tab" aria-selected={k === i} aria-label={x.name}>
+            <button
+              key={x.id}
+              onClick={() => {
+                setPicked(true)
+                setI(k)
+              }}
+              className="group h-8 flex-1 py-3.5"
+              role="tab"
+              aria-selected={k === i}
+              aria-label={x.name}
+            >
               <span className="block h-1 overflow-hidden rounded-full bg-fg/15 transition-colors group-hover:bg-fg/30">
-                {k === i && <motion.span key={`${i}-${running}`} className="block h-full origin-left bg-mint" initial={{ scaleX: 0 }} animate={{ scaleX: running ? 1 : 0 }} transition={{ duration: 3.2, ease: 'linear' }} />}
+                {k === i &&
+                  (picked ? (
+                    <span className="block h-full bg-mint" />
+                  ) : (
+                    <motion.span key={`${i}-${running}`} className="block h-full origin-left bg-mint" initial={{ scaleX: 0 }} animate={{ scaleX: running ? 1 : 0 }} transition={{ duration: DWELL, ease: 'linear' }} />
+                  ))}
                 {k < i && <span className="block h-full bg-fg/50" />}
               </span>
             </button>
@@ -438,7 +473,7 @@ function Wall() {
     <section data-theme="ink" className="relative overflow-hidden bg-ink py-24 sm:py-32">
       <div className="container-x grid gap-14 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <SectionHead index="03" label="Wall of love" title="Unfiltered. / *Unpaid.*" sub="Pulled from post-placement surveys. Hover a column to pause it." />
+          <SectionHead index="03" label="Wall of love" title="Unfiltered. / *Unpaid.*" sub="Pulled from post-placement surveys. Hover — or press and hold — a column to pause it." />
           <div className="mt-10 flex items-center gap-3">
             <Arrow className="h-12 w-20 rotate-[-10deg] text-mint" />
             <span className="font-serif text-xl italic text-fg/70">4.8 average across 9,200 reviews</span>
@@ -448,7 +483,7 @@ function Wall() {
           {cols.map((c, ci) => (
             <div key={ci} className={cn('group relative', ci === 1 && 'hidden sm:block', ci === 2 && 'hidden sm:block')}>
               <div
-                className="flex flex-col gap-4 group-hover:[animation-play-state:paused] motion-safe:animate-marquee-y"
+                className="flex flex-col gap-4 group-hover:[animation-play-state:paused] group-active:[animation-play-state:paused] motion-safe:animate-marquee-y"
                 style={{ animationDuration: `${[38, 46, 34][ci]}s`, animationDirection: ci === 1 ? 'reverse' : 'normal' }}
               >
                 {[...c, ...c].map((q, k) => (

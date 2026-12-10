@@ -53,7 +53,7 @@ export function LiquidField({ className }: { className?: string }) {
   const state = useRef({ mx: 0, my: 0, tx: 0, ty: 0, hover: 0, hoverT: 0, rx: -999, ry: -999, rt: 9, scroll: 0, intro: 0 })
   useOnReveal((d) => {
     if (reducedMotion()) return
-    const tw = gsap.to(state.current, { intro: 1, duration: 2.2, delay: d, ease: 'power2.out' })
+    const tw = gsap.to(state.current, { intro: 1, duration: 1.4, delay: d, ease: 'power2.out' })
     return () => void tw.kill()
   })
 

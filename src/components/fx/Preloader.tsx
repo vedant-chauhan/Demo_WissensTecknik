@@ -5,7 +5,7 @@ import { markIntroDone } from '@/lib/intro'
 const words = ['Learn', 'Build', 'Get hired']
 
 /**
- * First-visit curtain: a 0→100 count (fonts + WebGL warm up behind it), the three verbs
+ * First-visit curtain: a quick 0→100 count (fonts + WebGL warm up behind it), the three verbs
  * of the brand flick past, then two layers (ink, electric) wipe upward and hand off to
  * the hero exactly as it starts its own choreography.
  *
@@ -49,12 +49,13 @@ export function Preloader() {
           setGone(true)
         },
       })
-      tl.from('[data-chrome]', { opacity: 0, y: 12, duration: 0.6, stagger: 0.05 })
+      // ~1.9s in all: long enough to read as a brand moment, short enough not to feel like loading
+      tl.from('[data-chrome]', { opacity: 0, y: 12, duration: 0.45, stagger: 0.04 })
         .to(
           counter,
           {
             v: 100,
-            duration: 1.2,
+            duration: 0.85,
             ease: 'power3.inOut',
             onUpdate: () => {
               const v = Math.round(counter.v)
@@ -65,11 +66,11 @@ export function Preloader() {
           },
           0.1,
         )
-        .to('[data-bar]', { scaleX: 1, duration: 1.2, ease: 'power3.inOut' }, 0.1)
-        .to('[data-chrome], [data-num-wrap]', { yPercent: -120, opacity: 0, duration: 0.5, ease: 'expo.in', stagger: 0.03 })
+        .to('[data-bar]', { scaleX: 1, duration: 0.85, ease: 'power3.inOut' }, 0.1)
+        .to('[data-chrome], [data-num-wrap]', { yPercent: -120, opacity: 0, duration: 0.35, ease: 'expo.in', stagger: 0.02 })
         .add(() => markIntroDone(), '-=0.05')
-        .to('[data-layer="ink"]', { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.9, ease: 'expo.inOut' }, '<')
-        .to('[data-layer="electric"]', { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.9, ease: 'expo.inOut' }, '<0.1')
+        .to('[data-layer="ink"]', { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'expo.inOut' }, '<')
+        .to('[data-layer="electric"]', { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'expo.inOut' }, '<0.08')
     }, root)
     return () => {
       ctx.revert()

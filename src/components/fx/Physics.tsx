@@ -33,6 +33,11 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
     let H = 0
     let visible = false
     let started = false
+    // frames in a row with every body at rest: past CALM the simulation sleeps until a pointer touches it
+    let calm = 0
+    const CALM = 45
+    let sizes: [number, number][] = []
+    let shown: number[] = []
     const last = { x: 0, y: 0 }
 
     const layoutStatic = () => {
@@ -64,9 +69,10 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
         Matter.Bodies.rectangle(-t / 2, H / 2 - H, t, H * 4, { isStatic: true }),
         Matter.Bodies.rectangle(W + t / 2, H / 2 - H, t, H * 4, { isStatic: true }),
       ]
-      bodies = nodes.map((n, i) => {
-        const w = Math.max(n.offsetWidth, 4)
-        const h = Math.max(n.offsetHeight, 4)
+      calm = 0
+      shown = []
+      sizes = nodes.map((n) => [Math.max(n.offsetWidth, 4), Math.max(n.offsetHeight, 4)])
+      bodies = sizes.map(([w, h], i) => {
         const fx = items[i]?.x
         const b = Matter.Bodies.rectangle(
           fx === undefined ? gsap.utils.random(w / 2 + 10, Math.max(w / 2 + 11, W - w / 2 - 10)) : gsap.utils.clamp(w / 2 + 2, W - w / 2 - 2, fx * W),
@@ -82,16 +88,25 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
       Matter.Composite.add(engine.world, [...walls, ...bodies, pointer])
     }
 
+    // sizes are measured once per build (reading offsetWidth every frame forced a style pass),
+    // and a body that hasn't moved since the last frame isn't written again
     const sync = () => {
       bodies.forEach((b, i) => {
-        const n = nodes[i]
-        n.style.transform = `translate(${b.position.x - n.offsetWidth / 2}px, ${b.position.y - n.offsetHeight / 2}px) rotate(${b.angle}rad)`
+        const x = b.position.x - sizes[i][0] / 2
+        const y = b.position.y - sizes[i][1] / 2
+        const k = i * 3
+        if (Math.abs(shown[k] - x) < 0.05 && Math.abs(shown[k + 1] - y) < 0.05 && Math.abs(shown[k + 2] - b.angle) < 0.0005) return
+        shown[k] = x
+        shown[k + 1] = y
+        shown[k + 2] = b.angle
+        nodes[i].style.transform = `translate(${x}px, ${y}px) rotate(${b.angle}rad)`
       })
     }
 
     const tick = (_t: number, dt: number) => {
-      if (!engine || !visible) return
+      if (!engine || !visible || (calm > CALM && !drag)) return
       Matter.Engine.update(engine, Math.min(dt, 1000 / 60))
+      calm = bodies.some((b) => b.speed > 0.05 || b.angularSpeed > 0.002) ? 0 : calm + 1
       sync()
     }
 
@@ -114,9 +129,11 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
       const p = local(e)
       if (drag) {
         drag.pointA = p
+        calm = 0
       } else if (e.pointerType === 'mouse' && p.x > 0 && p.y > 0 && p.x < W && p.y < H) {
         Matter.Body.setVelocity(pointer, { x: p.x - last.x, y: p.y - last.y })
         Matter.Body.setPosition(pointer, p)
+        calm = 0
       } else {
         Matter.Body.setPosition(pointer, { x: -999, y: -999 })
       }
@@ -130,6 +147,7 @@ export function PhysicsPlayground({ items, className, gravity = 1, startOnView =
       const b = bodies[i]
       if (!b) return
       e.preventDefault()
+      calm = 0
       target.setPointerCapture(e.pointerId)
       const p = local(e)
       Matter.Body.setPosition(pointer!, { x: -999, y: -999 })

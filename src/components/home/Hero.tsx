@@ -15,8 +15,12 @@ const WORDS = ['Learn.', 'Build.', 'Get hired.']
 const INTERVAL = 3.6
 const ease = [0.76, 0, 0.24, 1] as const
 
-/** Letters near the cursor melt from heavy/wide to thin/condensed — the type reacts like the field behind it. */
-function useMelt(ref: React.RefObject<HTMLElement>) {
+/**
+ * Letters near the cursor melt from heavy/wide to thin/condensed — the type reacts like the field behind it.
+ * The loop only runs while letters are still easing toward the cursor: a still mouse costs nothing.
+ */
+function useMelt(ref: React.RefObject<HTMLElement>, word: number) {
+  const kickRef = useRef<() => void>()
   useEffect(() => {
     const el = ref.current
     if (!el || !finePointer() || reducedMotion()) return
@@ -25,34 +29,48 @@ function useMelt(ref: React.RefObject<HTMLElement>) {
     let raf = 0
     let on = true
     const loop = () => {
+      let moving = false
       el.querySelectorAll<HTMLElement>('[data-c]').forEach((c) => {
         const r = c.getBoundingClientRect()
         const d = Math.hypot(mouse.x - (r.left + r.width / 2), mouse.y - (r.top + r.height / 2))
         const target = Math.max(0, 1 - d / 320) ** 1.5
         const v = cur.get(c) ?? 0
+        if (Math.abs(target - v) < 0.002) return
+        moving = true
         const n = v + (target - v) * 0.12
         cur.set(c, n)
         c.style.fontVariationSettings = `'wght' ${(720 - 500 * n).toFixed(0)}, 'wdth' ${(100 - 25 * n).toFixed(1)}`
       })
-      raf = on ? requestAnimationFrame(loop) : 0
+      raf = on && moving ? requestAnimationFrame(loop) : 0
     }
+    const kick = () => {
+      if (on && !raf) raf = requestAnimationFrame(loop)
+    }
+    kickRef.current = kick
     const move = (e: PointerEvent) => {
       mouse.x = e.clientX
       mouse.y = e.clientY
+      kick()
     }
     const io = new IntersectionObserver(([e]) => {
       on = e.isIntersecting
-      if (on && !raf) raf = requestAnimationFrame(loop)
+      kick()
     })
     io.observe(el)
     window.addEventListener('pointermove', move, { passive: true })
     return () => {
       on = false
+      kickRef.current = undefined
       cancelAnimationFrame(raf)
       io.disconnect()
       window.removeEventListener('pointermove', move)
     }
   }, [ref])
+  // a new word's letters arrive unmelted: let the ones under a resting cursor react too
+  useEffect(() => {
+    const t = window.setTimeout(() => kickRef.current?.(), 120)
+    return () => window.clearTimeout(t)
+  }, [word])
 }
 
 function KineticWord({ word }: { word: string }) {
@@ -95,15 +113,23 @@ export function Hero() {
   const type = useRef<HTMLDivElement>(null)
   const [i, setI] = useState(0)
   const [live, setLive] = useState(false)
+  // the word only rolls while the hero is on screen
+  const [onScreen, setOnScreen] = useState(true)
   const cohort = nextCohortDate(9)
   const lead = useLead()
-  useMelt(type)
+  useMelt(type, i)
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting))
+    if (ref.current) io.observe(ref.current)
+    return () => io.disconnect()
+  }, [])
 
   // chrome + first word arrive once the preloader / page wipe clears
   useOnReveal((d) => {
     const t = window.setTimeout(() => setLive(true), d * 1000 + 250)
-    const tl = gsap.timeline({ delay: d + 0.9 })
-    tl.fromTo('[data-hero-in]', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.08 })
+    const tl = gsap.timeline({ delay: d + 0.45 })
+    tl.fromTo('[data-hero-in]', { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06 })
     return () => {
       window.clearTimeout(t)
       tl.kill()
@@ -112,10 +138,10 @@ export function Hero() {
 
   // the word changes on a timer; any click restarts the timer on the next word
   useEffect(() => {
-    if (!live || reducedMotion()) return
+    if (!live || !onScreen || reducedMotion()) return
     const t = window.setTimeout(() => setI((n) => (n + 1) % WORDS.length), INTERVAL * 1000)
     return () => window.clearTimeout(t)
-  }, [live, i])
+  }, [live, onScreen, i])
 
   // overlay drifts up and fades as the field sinks into ink
   useGsap(
@@ -208,7 +234,8 @@ export function Hero() {
           <div data-hero-in className="hidden flex-col items-center gap-3 opacity-0 lg:flex">
             <span className="label">Scroll</span>
             <span className="relative h-14 w-px overflow-hidden bg-fg/15">
-              <motion.span className="absolute inset-x-0 top-0 h-1/2 bg-mint" animate={{ y: ['-100%', '200%'] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} />
+              {/* CSS, not a JS loop: it costs nothing while hidden (phones) or off screen */}
+              <span className="absolute inset-x-0 top-0 h-1/2 animate-scroll-cue bg-mint" />
             </span>
             <ArrowDown className="size-3.5 text-muted" />
           </div>

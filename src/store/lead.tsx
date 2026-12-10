@@ -320,7 +320,7 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
       </label>
       <div className={cn('relative flex h-[3.25rem] items-center overflow-hidden rounded-xl border bg-bg transition-colors focus-within:border-electric', error ? 'border-flare' : 'border-fg/15')}>{children}</div>
       {error && (
-        <p id={`${id}-err`} role="alert" className="mt-1.5 text-[13px] font-medium text-flare">
+        <p id={`${id}-err`} role="alert" className="mt-1.5 text-[13px] font-medium text-flare-deep">
           {error}
         </p>
       )}

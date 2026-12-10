@@ -18,8 +18,8 @@ const subscribe = (cb: () => void) => {
 }
 const useIntroDone = () => useSyncExternalStore(subscribe, () => done)
 
-/** Delay (s) a page's entrance should wait: the wipe takes ~0.55s to uncover. */
-const ENTER_DELAY = 0.5
+/** Delay (s) a page's entrance should wait: the wipe is about half lifted by then. */
+const ENTER_DELAY = 0.3
 
 let navigations = 0
 /** SiteLayout calls this on every route change after the first page. */

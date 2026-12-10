@@ -138,7 +138,7 @@ export default function Courses() {
   )
   const levelButton = (
     <button onClick={cycleLevel} className="shrink-0 rounded-full border border-fg/15 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-fg" title="Cycle level">
-      Level: <span className="text-electric">{level}</span>
+      Level: <span className="text-electric-deep">{level}</span>
     </button>
   )
   const search = (className?: string) => (
@@ -199,14 +199,15 @@ export default function Courses() {
 
         <div className="container-x mt-14">
           <div className="mb-10 flex items-end justify-between gap-6">
-            <p className="font-display text-big font-[650]">
+            {/* the catalogue's heading (h1 → h2 → the cards' h3), and a live count as filters change */}
+            <h2 className="font-display text-big font-[650]" aria-live="polite">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={list.length} className="inline-block" initial={{ y: '60%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-60%', opacity: 0 }} transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}>
                   {list.length}
                 </motion.span>
               </AnimatePresence>{' '}
               <span className="serif-i">{list.length === 1 ? 'program' : 'programs'}</span>
-            </p>
+            </h2>
             {(cat !== 'All' || level !== 'Any' || q) && (
               <button onClick={reset} className="label underline-offset-4 hover:text-fg hover:underline">
                 Reset filters
