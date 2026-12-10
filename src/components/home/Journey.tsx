@@ -1,5 +1,5 @@
 import { ArrowRight, Check } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { gsap, ScrollTrigger, useGsap } from '@/lib/gsap'
 import { cn } from '@/lib/utils'
 import { SplitReveal } from '@/components/fx/Text'
@@ -15,20 +15,29 @@ const steps = [
 ]
 
 /* ───────── per-step micro UIs ───────── */
-function useTicker(n: number, ms: number) {
+/** Cycles 0…n-1 every `ms`, but only while `ref` is on screen — each tick restyles the card. */
+function useTicker(n: number, ms: number, ref: RefObject<Element | null>) {
   const [i, setI] = useState(0)
+  const [seen, setSeen] = useState(false)
   useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting))
+    if (ref.current) io.observe(ref.current)
+    return () => io.disconnect()
+  }, [ref])
+  useEffect(() => {
+    if (!seen) return
     const id = window.setInterval(() => setI((v) => (v + 1) % n), ms)
     return () => window.clearInterval(id)
-  }, [n, ms])
+  }, [n, ms, seen])
   return i
 }
 
 function DiscoverUI() {
   const opts = ['Frontend developer', 'Data analyst', 'Product designer', 'ML engineer']
-  const i = useTicker(opts.length, 1300)
+  const box = useRef<HTMLDivElement>(null)
+  const i = useTicker(opts.length, 1300, box)
   return (
-    <div data-theme="paper" className="w-full max-w-sm rounded-3xl bg-bg p-6 text-fg shadow-lift">
+    <div ref={box} data-theme="paper" className="w-full max-w-sm rounded-3xl bg-bg p-6 text-fg shadow-lift">
       <p className="label">Readiness check · Q3 of 8</p>
       <p className="mt-3 font-display text-2xl font-[620] tracking-[-0.03em]">Which role makes you lean in?</p>
       <div className="mt-5 grid gap-2">

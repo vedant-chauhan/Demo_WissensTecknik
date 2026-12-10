@@ -115,21 +115,13 @@ function Reasons() {
       cards.forEach((c, i) => {
         const next = cards[i + 1]
         if (!next) return
-        // the start filter has to be spelled out: from "none" GSAP reads brightness as 0, so the
-        // card went black the moment the next one appeared and only brightened as it was covered.
-        // The dim also waits until the next card is a third of the way up, so the one being read
-        // stays as it is
-        gsap.fromTo(
-          c.querySelector('[data-reason-inner]'),
-          { scale: 1, rotate: 0, filter: 'brightness(1) saturate(1)' },
-          {
-            scale: 0.9,
-            rotate: i % 2 ? 1.5 : -1.5,
-            filter: 'brightness(0.82) saturate(0.8)',
-            ease: 'none',
-            scrollTrigger: { trigger: next, start: 'top 65%', end: 'top 15%', scrub: true },
-          },
-        )
+        // The card being covered shrinks, tilts and dims. The dim waits until the next card is a
+        // third of the way up, so the one being read stays as it is. It's a dark layer fading in
+        // rather than a brightness filter: a filter repaints the whole card (blurred art and all)
+        // on every scroll frame, which made this section stutter; opacity and transform don't.
+        const st = { trigger: next, start: 'top 65%', end: 'top 15%', scrub: true }
+        gsap.fromTo(c.querySelector('[data-reason-inner]'), { scale: 1, rotate: 0 }, { scale: 0.9, rotate: i % 2 ? 1.5 : -1.5, ease: 'none', scrollTrigger: st })
+        gsap.fromTo(c.querySelector('[data-reason-shade]'), { opacity: 0 }, { opacity: 0.2, ease: 'none', scrollTrigger: st })
       })
     },
     [],
@@ -146,7 +138,7 @@ function Reasons() {
             <div
               data-reason-inner
               data-theme={themeOf[r.theme][0]}
-              className={cn('grid min-h-[72vh] origin-top gap-10 overflow-hidden rounded-[36px] p-7 text-fg shadow-lift sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:p-16', themeOf[r.theme][1])}
+              className={cn('relative grid min-h-[72vh] origin-top gap-10 overflow-hidden rounded-[36px] p-7 text-fg shadow-lift will-change-transform sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:p-16', themeOf[r.theme][1])}
             >
               <div className="flex flex-col">
                 <p className="label flex items-center gap-3 text-fg">
@@ -168,6 +160,7 @@ function Reasons() {
               <MeshArt seed={r.n} hue={r.art} className="relative flex min-h-[280px] items-end justify-start rounded-[28px] p-6 sm:p-8">
                 <span className="relative font-display text-[clamp(5rem,13vw,12rem)] font-[700] leading-[0.8] tracking-[-0.06em] text-white">{r.n}</span>
               </MeshArt>
+              <span data-reason-shade aria-hidden className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
             </div>
           </div>
         ))}

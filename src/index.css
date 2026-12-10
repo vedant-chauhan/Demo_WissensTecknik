@@ -175,6 +175,13 @@
   100% { transform: translate(0, 0); }
 }
 
+/* Sections far off screen hold their CSS loops still (set by PauseOffscreen in SiteLayout). */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;

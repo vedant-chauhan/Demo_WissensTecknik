@@ -70,6 +70,44 @@ function Curtain({ label, first }: { label: string; first: boolean }) {
   )
 }
 
+/**
+ * Endless CSS loops (mesh blobs, equalisers, carets, marquees, pulses) cost the browser work every
+ * frame even far off screen — on a phone that was most of a page's idle CPU. Each section's loops
+ * pause until it (or, inside a tall section, its card) comes within half a screen of view
+ * (see [data-offscreen] in index.css).
+ */
+function PauseOffscreen() {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const root = ref.current?.parentElement
+    if (!root) return
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.toggleAttribute('data-offscreen', !e.isIntersecting)), {
+      rootMargin: '50% 0px',
+    })
+    const seen = new WeakSet<Element>()
+    const scan = () =>
+      root.querySelectorAll('main section, main article, footer').forEach((s) => {
+        if (seen.has(s)) return
+        seen.add(s)
+        io.observe(s)
+      })
+    scan()
+    // sections that mount later (a view switch, a filter) are picked up too
+    let t = 0
+    const mo = new MutationObserver(() => {
+      window.clearTimeout(t)
+      t = window.setTimeout(scan, 300)
+    })
+    mo.observe(root, { childList: true, subtree: true })
+    return () => {
+      io.disconnect()
+      mo.disconnect()
+      window.clearTimeout(t)
+    }
+  }, [])
+  return <span ref={ref} hidden />
+}
+
 export function SiteLayout() {
   const location = useLocation()
   const navType = useNavigationType()
@@ -223,6 +261,7 @@ export function SiteLayout() {
           <Curtain label={labels[page] ?? 'Lost?'} first={first} />
           <main>{outlet && cloneElement(outlet as ReactElement, { key: page })}</main>
           <Footer />
+          <PauseOffscreen />
         </motion.div>
       </AnimatePresence>
     </div>

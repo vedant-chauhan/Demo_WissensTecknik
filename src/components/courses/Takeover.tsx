@@ -24,11 +24,12 @@ const lessonIcon: Record<LessonType, typeof PlayCircle> = { video: PlayCircle, l
 function Block({ n, title, children, className }: { n: string; title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn('border-t border-fg/15 pt-8', className)}>
-      <p className="label flex items-center gap-3">
-        <span>({n})</span>
+      {/* a real heading, so the cards' h4 titles below sit under it */}
+      <h3 className="label flex items-center gap-3">
+        <span aria-hidden>({n})</span>
         <span className="h-px w-10 bg-current opacity-40" />
         <span>{title}</span>
-      </p>
+      </h3>
       <div className="mt-8">{children}</div>
     </section>
   )
